@@ -27,94 +27,121 @@ def get_logo(team):
     cdn = ".".join(["a", "espncdn", "com"])
     return f"https://{cdn}/i/teamlogos/nfl/500/{slug}.png"
 
-def to_pff_grade(val, min_v=1380, max_v=1640):
-    scaled = 50.0 + ((val - min_v) / (max_v - min_v)) * 49.9
-    return round(max(45.0, min(99.9, scaled)), 1)
-
-def style_pff_grade(val):
+# High-contrast Elo cell coloring (Dark bg = white text; Bright bg = black text)
+def style_elo(val):
     try:
         v = float(val)
-        if v >= 90.0:
-            return "background-color: #059669; color: #ffffff; font-weight: 800;"
-        elif v >= 80.0:
-            return "background-color: #10b981; color: #052e16; font-weight: 800;"
-        elif v >= 70.0:
-            return "background-color: #eab308; color: #09090b; font-weight: 800;"
-        elif v >= 60.0:
-            return "background-color: #f97316; color: #ffffff; font-weight: 800;"
+        if v >= 1600.0:
+            return "background-color: #065f46; color: #ffffff; font-weight: 800;"
+        elif v >= 1550.0:
+            return "background-color: #10b981; color: #000000; font-weight: 800;"
+        elif v >= 1500.0:
+            return "background-color: #facc15; color: #000000; font-weight: 800;"
+        elif v >= 1450.0:
+            return "background-color: #fb923c; color: #000000; font-weight: 800;"
         else:
-            return "background-color: #dc2626; color: #ffffff; font-weight: 800;"
+            return "background-color: #991b1b; color: #ffffff; font-weight: 800;"
     except Exception:
         return ""
 
+# Strict High-Contrast CSS: Black Backgrounds = White Text | White/Light Inputs = Black Text
 st.markdown("""
 <style>
 .stApp {
-    background-color: #09090b;
-    color: #fafafa;
+    background-color: #09090b !important;
+    color: #ffffff !important;
 }
 #MainMenu {visibility: hidden;}
 footer {visibility: hidden;}
 header {background: transparent !important;}
 
-h1, h2, h3 {
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+/* Dark surface text = pure white */
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp span, .stApp label {
     color: #ffffff !important;
 }
-p, span, label, div {
-    color: #f4f4f5;
-}
-[data-testid="stMetricValue"] {
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] div {
     font-size: 1.85rem !important;
     font-weight: 800 !important;
     color: #ffffff !important;
 }
 [data-testid="stMetricLabel"] p {
-    color: #a1a1aa !important;
+    color: #d4d4d8 !important;
     font-size: 0.78rem !important;
     text-transform: uppercase;
     letter-spacing: 0.8px;
 }
+[data-testid="stCaptionContainer"] p {
+    color: #a1a1aa !important;
+}
 
+/* Dark Cards */
 div[data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: #121216;
-    border: 1px solid #27272a;
+    background-color: #141418 !important;
+    border: 1px solid #27272a !important;
     border-radius: 8px;
     padding: 14px;
 }
 
+/* White/Light Dropdowns & Number Inputs = Black Text */
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div,
+input[type="number"],
+input[type="text"] {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+div[data-baseweb="select"] span,
+div[data-baseweb="select"] div,
+ul[role="listbox"] li,
+ul[role="listbox"] span {
+    color: #000000 !important;
+    background-color: #ffffff !important;
+}
+
+/* Navigation Tabs: Inactive (Dark = White Text) | Active (Bright Green = Black Text) */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 4px;
-    background-color: #121216;
-    padding: 4px;
+    gap: 6px;
+    background-color: #141418;
+    padding: 6px;
     border-radius: 8px;
     border: 1px solid #27272a;
 }
 .stTabs [data-baseweb="tab"] {
     border-radius: 6px;
-    padding: 8px 18px;
+    padding: 8px 16px;
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     text-transform: uppercase;
-    color: #a1a1aa !important;
+    background-color: transparent !important;
+}
+.stTabs [data-baseweb="tab"] p {
+    color: #ffffff !important;
 }
 .stTabs [aria-selected="true"] {
     background-color: #10b981 !important;
-    color: #052e16 !important;
+}
+.stTabs [aria-selected="true"] p {
+    color: #000000 !important;
+    font-weight: 800 !important;
 }
 
+/* Refresh Button: Dark = White Text | Hover Green = Black Text */
 .stButton > button {
     background-color: #18181b !important;
-    color: #10b981 !important;
     border: 1px solid #10b981 !important;
     border-radius: 6px !important;
+}
+.stButton > button p {
+    color: #ffffff !important;
     font-weight: 700 !important;
     text-transform: uppercase;
 }
 .stButton > button:hover {
     background-color: #10b981 !important;
-    color: #052e16 !important;
+}
+.stButton > button:hover p {
+    color: #000000 !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -130,7 +157,7 @@ with st.container(border=True):
     b1, b2 = st.columns([5, 1])
     with b1:
         st.title("📊 NFL EQUITY LAB // 2026–27 PRO ANALYTICS")
-        st.caption("SEPARATE OFFENSE, DEFENSE & QB ELO RATINGS • MONTE CARLO SIMULATIONS • MARKET EDGES")
+        st.caption("TEAM, UNIT & POSITION ELO RATINGS • MONTE CARLO SIMULATIONS • MARKET EDGES")
     with b2:
         st.write("")
         if st.button("↻ REFRESH DATA", use_container_width=True):
@@ -148,55 +175,50 @@ except Exception as e:
     data_loaded = False
 
 if data_loaded:
-    df_ranks["OVR"] = df_ranks["Final_Rating"].apply(lambda x: to_pff_grade(x, 1380, 1640))
-    df_ranks["OFF"] = df_ranks["Offense_Elo"].apply(lambda x: to_pff_grade(x, 1380, 1640))
-    df_ranks["DEF"] = df_ranks["Defense_Elo"].apply(lambda x: to_pff_grade(x, 1380, 1640))
-    df_ranks["QB"]  = df_ranks["QB_Elo"].apply(lambda x: to_pff_grade(x, 1370, 1630))
-
     t1 = df_ranks.iloc[0]
     best_off = df_ranks.sort_values("Offense_Elo", ascending=False).iloc[0]
     best_def = df_ranks.sort_values("Defense_Elo", ascending=False).iloc[0]
     qb1 = df_qb.iloc[0]
+    top_qb_elo = round(1500.0 + (qb1["QB_Elo_Value"] * 1.5), 1)
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
             c1.image(get_logo(t1["Team"]), width=46)
-            c2.metric("#1 Overall Team", t1["Team"], f"{t1['OVR']} OVR Grade")
+            c2.metric("#1 Overall Team", t1["Team"], f"{t1['Final_Rating']:.1f} Elo")
     with k2:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
             c1.image(get_logo(best_off["Team"]), width=46)
-            c2.metric("#1 Offense Unit", best_off["Team"], f"{best_off['OFF']} OFF Grade")
+            c2.metric("#1 Offense Unit", best_off["Team"], f"{best_off['Offense_Elo']:.1f} Off Elo")
     with k3:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
             c1.image(get_logo(best_def["Team"]), width=46)
-            c2.metric("#1 Defense Unit", best_def["Team"], f"{best_def['DEF']} DEF Grade")
+            c2.metric("#1 Defense Unit", best_def["Team"], f"{best_def['Defense_Elo']:.1f} Def Elo")
     with k4:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
             c1.image(get_logo(qb1["Team"]), width=46)
-            c2.metric("#1 Quarterback", qb1["Quarterback"], f"{to_pff_grade(1500 + qb1['QB_Elo_Value']*1.5, 1370, 1630)} QB Grade")
+            c2.metric("#1 Quarterback", qb1["Quarterback"], f"{top_qb_elo:.1f} QB Elo")
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "TEAM GRADES (OVR / OFF / DEF / QB)",
+    "TEAM ELO RATINGS (OVR / OFF / DEF / QB)",
     "WEEKLY BETTING & LINE EDGES",
     "PLAYOFF & SB LXI ODDS",
     "MATCHUP SIMULATOR",
-    "QB & COACHING ANALYTICS"
+    "POSITION ELO LEADERBOARDS"
 ])
 
 with tab1:
     col_tbl, col_viz = st.columns([1.45, 1])
     with col_tbl:
-        st.subheader("2026–27 Unit Grades & Separate Elo Ratings")
+        st.subheader("2026–27 Team & Unit Elo Ratings (1500 = Avg)")
         if data_loaded:
-            disp = df_ranks[["Rank", "Team", "Active_QB", "OVR", "OFF", "DEF", "QB", "Offense_Elo", "Defense_Elo", "QB_Elo"]].copy()
+            disp = df_ranks[["Rank", "Team", "Active_QB", "Final_Rating", "Offense_Elo", "Defense_Elo", "QB_Elo"]].copy()
             disp.insert(1, "Logo", disp["Team"].apply(get_logo))
-            styled_disp = disp.style.map(style_pff_grade, subset=["OVR", "OFF", "DEF", "QB"]).format({
-                "OVR": "{:.1f}", "OFF": "{:.1f}", "DEF": "{:.1f}", "QB": "{:.1f}",
-                "Offense_Elo": "{:.0f}", "Defense_Elo": "{:.0f}", "QB_Elo": "{:.0f}"
+            styled_disp = disp.style.map(style_elo, subset=["Final_Rating", "Offense_Elo", "Defense_Elo", "QB_Elo"]).format({
+                "Final_Rating": "{:.1f}", "Offense_Elo": "{:.1f}", "Defense_Elo": "{:.1f}", "QB_Elo": "{:.1f}"
             })
             st.dataframe(
                 styled_disp,
@@ -206,6 +228,7 @@ with tab1:
                 column_config={
                     "Rank": st.column_config.NumberColumn("#", width="small"),
                     "Logo": st.column_config.ImageColumn("", width="small"),
+                    "Final_Rating": st.column_config.NumberColumn("TEAM ELO"),
                     "Offense_Elo": st.column_config.NumberColumn("OFF ELO"),
                     "Defense_Elo": st.column_config.NumberColumn("DEF ELO"),
                     "QB_Elo": st.column_config.NumberColumn("QB ELO"),
@@ -219,15 +242,16 @@ with tab1:
                 x="Offense_Elo",
                 y="Defense_Elo",
                 text="Team",
-                color="OVR",
-                color_continuous_scale=["#dc2626", "#eab308", "#10b981"],
+                color="Final_Rating",
+                color_continuous_scale=["#dc2626", "#facc15", "#10b981"],
                 template="plotly_dark",
                 height=680
             )
-            fig.update_traces(textposition="top center", marker=dict(size=12, line=dict(width=1, color="white")))
+            fig.update_traces(textposition="top center", textfont=dict(color="#ffffff"), marker=dict(size=12, line=dict(width=1, color="#ffffff")))
             fig.update_layout(
-                paper_bgcolor="#121216",
+                paper_bgcolor="#141418",
                 plot_bgcolor="#09090b",
+                font=dict(color="#ffffff"),
                 xaxis_title="Offensive Elo Rating (1500 = Avg)",
                 yaxis_title="Defensive Elo Rating (1500 = Avg)",
                 coloraxis_showscale=False,
@@ -239,7 +263,7 @@ with tab2:
     c_head, c_wk = st.columns([4, 1])
     with c_head:
         st.subheader("Weekly Model Projections vs. Market Spreads")
-        st.caption("Emerald cards indicate a 3.0+ point model edge over Vegas closing/current lines.")
+        st.caption("Emerald badges indicate a 3.0+ point model edge over Vegas lines.")
     with c_wk:
         week_num = st.number_input("NFL Week", min_value=1, max_value=22, value=15)
 
@@ -330,33 +354,36 @@ with tab4:
                     st.metric(f"{home_t} Win Prob", f"{home_wp*100:.1f}%")
 
 with tab5:
-    col1, col2 = st.columns(2)
-    with col1:
-        st.subheader("Quarterback Grades (0–100 Scale)")
-        if data_loaded:
-            qb_disp = df_qb.copy()
-            qb_disp["QB_Grade"] = qb_disp["QB_Elo_Value"].apply(lambda x: to_pff_grade(x, -85, 85))
-            qb_disp.insert(1, "Logo", qb_disp["Team"].apply(get_logo))
-            qb_disp = qb_disp[["Rank", "Logo", "Quarterback", "Team", "QB_Grade", "EPA_per_Play", "CPOE", "Dropbacks"]]
-            styled_qb = qb_disp.style.map(style_pff_grade, subset=["QB_Grade"]).format({
-                "QB_Grade": "{:.1f}", "EPA_per_Play": "{:+.3f}", "CPOE": "{:+.1f}%"
-            })
-            st.dataframe(styled_qb, use_container_width=True, hide_index=True, height=620)
-    with col2:
-        st.subheader("4th-Down Coaching Decision Equity")
-        if data_loaded:
+    st.subheader("2026–27 Position-by-Position Elo Leaderboards (1500 = Avg)")
+    try:
+        df_pos = load_tab("Position Elos")
+        pos_tabs = st.tabs(["QB", "RB", "WR", "TE", "OL (UNITS)", "DL / EDGE", "LB / DB", "4TH-DOWN RISK"])
+        pos_keys = ["QB", "RB", "WR", "TE", "OL", "DL", "LB/DB"]
+
+        for idx, p_key in enumerate(pos_keys):
+            with pos_tabs[idx]:
+                sub = df_pos[df_pos["Pos"] == p_key].sort_values("Pos_Elo", ascending=False).reset_index(drop=True)
+                sub.index += 1
+                sub.insert(0, "Rank", sub.index)
+                sub.insert(1, "Logo", sub["Team"].apply(get_logo))
+                disp_p = sub[["Rank", "Logo", "Player", "Team", "Pos_Elo", "Volume", "Key_Metric"]]
+                styled_p = disp_p.style.map(style_elo, subset=["Pos_Elo"]).format({"Pos_Elo": "{:.1f}"})
+                st.dataframe(
+                    styled_p,
+                    use_container_width=True,
+                    hide_index=True,
+                    height=600,
+                    column_config={
+                        "Rank": st.column_config.NumberColumn("#", width="small"),
+                        "Logo": st.column_config.ImageColumn("", width="small"),
+                        "Pos_Elo": st.column_config.NumberColumn("POS ELO"),
+                        "Volume": st.column_config.NumberColumn("SNAPS / OPPS"),
+                    }
+                )
+
+        with pos_tabs[7]:
             rk_disp = df_risk.copy()
             rk_disp.insert(1, "Logo", rk_disp["posteam"].apply(get_logo))
-            st.dataframe(
-                rk_disp,
-                use_container_width=True,
-                hide_index=True,
-                height=620,
-                column_config={
-                    "Rank": st.column_config.NumberColumn("#", width="small"),
-                    "Logo": st.column_config.ImageColumn("", width="small"),
-                    "posteam": st.column_config.TextColumn("Team"),
-                    "Total_WP_Gained%": st.column_config.NumberColumn("Net WP Gained", format="%+.1f%%"),
-                    "Conversion%": st.column_config.NumberColumn("Conv. %", format="%.1f%%"),
-                }
-            )
+            st.dataframe(rk_disp, use_container_width=True, hide_index=True, height=600)
+    except Exception:
+        st.info("Run Step 17 in Google Colab to sync the 'Position Elos' tab!")
