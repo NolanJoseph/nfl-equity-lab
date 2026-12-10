@@ -82,7 +82,7 @@ st.markdown("""
 @st.cache_data(ttl=300)
 def load_tab(tab_name):
     encoded_tab = urllib.parse.quote(tab_name)
-    url = f"https://google.com{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={encoded_tab}"
+        url = f"https://google.com{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={encoded_tab}"
     try:
         return pd.read_csv(url)
     except Exception:
