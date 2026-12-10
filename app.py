@@ -27,44 +27,37 @@ def get_logo(team):
     cdn = ".".join(["a", "espncdn", "com"])
     return f"https://{cdn}/i/teamlogos/nfl/500/{slug}.png"
 
-# Convert raw Elo into PFF-style 50.0 to 99.9 Grade
-def to_pff_grade(val, min_v=1320, max_v=1720):
+def to_pff_grade(val, min_v=1380, max_v=1640):
     scaled = 50.0 + ((val - min_v) / (max_v - min_v)) * 49.9
     return round(max(45.0, min(99.9, scaled)), 1)
 
-# PFF Signature Grade Color Coding
 def style_pff_grade(val):
     try:
         v = float(val)
         if v >= 90.0:
-            return "background-color: #059669; color: #ffffff; font-weight: 800;"  # Elite Emerald
+            return "background-color: #059669; color: #ffffff; font-weight: 800;"
         elif v >= 80.0:
-            return "background-color: #10b981; color: #052e16; font-weight: 800;"  # High Quality Green
+            return "background-color: #10b981; color: #052e16; font-weight: 800;"
         elif v >= 70.0:
-            return "background-color: #eab308; color: #09090b; font-weight: 800;"  # Above Avg Gold
+            return "background-color: #eab308; color: #09090b; font-weight: 800;"
         elif v >= 60.0:
-            return "background-color: #f97316; color: #ffffff; font-weight: 800;"  # Average Orange
+            return "background-color: #f97316; color: #ffffff; font-weight: 800;"
         else:
-            return "background-color: #dc2626; color: #ffffff; font-weight: 800;"  # Poor Red
+            return "background-color: #dc2626; color: #ffffff; font-weight: 800;"
     except Exception:
         return ""
 
-# PFF-Inspired Carbon Black & Emerald Pro Analytics CSS
 st.markdown("""
 <style>
-@import url('https://googleapis.com');
-
 .stApp {
     background-color: #09090b;
     color: #fafafa;
-    font-family: 'Inter', sans-serif;
 }
 #MainMenu {visibility: hidden;}
 footer {visibility: hidden;}
 header {background: transparent !important;}
 
 h1, h2, h3 {
-    font-family: 'Barlow Condensed', sans-serif !important;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: #ffffff !important;
@@ -73,8 +66,8 @@ p, span, label, div {
     color: #f4f4f5;
 }
 [data-testid="stMetricValue"] {
-    font-family: 'Barlow Condensed', sans-serif !important;
-    font-size: 2rem !important;
+    font-size: 1.85rem !important;
+    font-weight: 800 !important;
     color: #ffffff !important;
 }
 [data-testid="stMetricLabel"] p {
@@ -84,7 +77,6 @@ p, span, label, div {
     letter-spacing: 0.8px;
 }
 
-/* Sharp PFF Carbon Cards */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #121216;
     border: 1px solid #27272a;
@@ -92,7 +84,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 14px;
 }
 
-/* Pro Top Navigation Bar */
 .stTabs [data-baseweb="tab-list"] {
     gap: 4px;
     background-color: #121216;
@@ -135,12 +126,11 @@ def load_tab(tab_name):
     url = f"https://{host}/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={encoded_tab}"
     return pd.read_csv(url)
 
-# Top Broadcast Bar
 with st.container(border=True):
     b1, b2 = st.columns([5, 1])
     with b1:
         st.title("📊 NFL EQUITY LAB // 2026–27 PRO ANALYTICS")
-        st.caption("PFF-STYLE TEAM GRADES • QUARTERBACK EFFICIENCY • MONTE CARLO SIMULATIONS • MARKET EDGES")
+        st.caption("SEPARATE OFFENSE, DEFENSE & QB ELO RATINGS • MONTE CARLO SIMULATIONS • MARKET EDGES")
     with b2:
         st.write("")
         if st.button("↻ REFRESH DATA", use_container_width=True):
@@ -158,35 +148,39 @@ except Exception as e:
     data_loaded = False
 
 if data_loaded:
-    df_ranks["Overall_Grade"] = df_ranks["Final_Rating"].apply(lambda x: to_pff_grade(x, 1320, 1720))
-    df_ranks["Off_Def_Grade"] = df_ranks["Weighted_EPA_Bonus"].apply(lambda x: to_pff_grade(x, -65, 65))
-    df_ranks["QB_Grade"] = df_ranks["QB_Elo_Value"].apply(lambda x: to_pff_grade(x, -85, 85))
+    df_ranks["OVR"] = df_ranks["Final_Rating"].apply(lambda x: to_pff_grade(x, 1380, 1640))
+    df_ranks["OFF"] = df_ranks["Offense_Elo"].apply(lambda x: to_pff_grade(x, 1380, 1640))
+    df_ranks["DEF"] = df_ranks["Defense_Elo"].apply(lambda x: to_pff_grade(x, 1380, 1640))
+    df_ranks["QB"]  = df_ranks["QB_Elo"].apply(lambda x: to_pff_grade(x, 1370, 1630))
 
-    t1, sb1, qb1, rk1 = df_ranks.iloc[0], df_mc.iloc[0], df_qb.iloc[0], df_risk.iloc[0]
+    t1 = df_ranks.iloc[0]
+    best_off = df_ranks.sort_values("Offense_Elo", ascending=False).iloc[0]
+    best_def = df_ranks.sort_values("Defense_Elo", ascending=False).iloc[0]
+    qb1 = df_qb.iloc[0]
+
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
             c1.image(get_logo(t1["Team"]), width=46)
-            c2.metric("#1 Graded Team", t1["Team"], f"{t1['Overall_Grade']} Grade")
+            c2.metric("#1 Overall Team", t1["Team"], f"{t1['OVR']} OVR Grade")
     with k2:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
-            c1.image(get_logo(sb1["Team"]), width=46)
-            c2.metric("Super Bowl LXI Fav", sb1["Team"], f"{sb1['Win_SB_LXI%']}% Odds")
+            c1.image(get_logo(best_off["Team"]), width=46)
+            c2.metric("#1 Offense Unit", best_off["Team"], f"{best_off['OFF']} OFF Grade")
     with k3:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
-            c1.image(get_logo(qb1["Team"]), width=46)
-            c2.metric("#1 Graded QB", qb1["Quarterback"], f"{to_pff_grade(qb1['QB_Elo_Value'], -85, 85)} Grade")
+            c1.image(get_logo(best_def["Team"]), width=46)
+            c2.metric("#1 Defense Unit", best_def["Team"], f"{best_def['DEF']} DEF Grade")
     with k4:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
-            c1.image(get_logo(rk1["posteam"]), width=46)
-            c2.metric("4th-Down Aggression #1", rk1["posteam"], f"+{rk1['Total_WP_Gained%']}% WP")
-
+            c1.image(get_logo(qb1["Team"]), width=46)
+            c2.metric("#1 Quarterback", qb1["Quarterback"], f"{to_pff_grade(1500 + qb1['QB_Elo_Value']*1.5, 1370, 1630)} QB Grade")
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "TEAM GRADES & TIERS",
+    "TEAM GRADES (OVR / OFF / DEF / QB)",
     "WEEKLY BETTING & LINE EDGES",
     "PLAYOFF & SB LXI ODDS",
     "MATCHUP SIMULATOR",
@@ -194,14 +188,15 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 ])
 
 with tab1:
-    col_tbl, col_viz = st.columns([1.35, 1])
+    col_tbl, col_viz = st.columns([1.45, 1])
     with col_tbl:
-        st.subheader("2026–27 NFL Team Grades (0–100 Scale)")
+        st.subheader("2026–27 Unit Grades & Separate Elo Ratings")
         if data_loaded:
-            disp = df_ranks[["Rank", "Team", "Active_QB", "Overall_Grade", "Off_Def_Grade", "QB_Grade", "Final_Rating"]].copy()
+            disp = df_ranks[["Rank", "Team", "Active_QB", "OVR", "OFF", "DEF", "QB", "Offense_Elo", "Defense_Elo", "QB_Elo"]].copy()
             disp.insert(1, "Logo", disp["Team"].apply(get_logo))
-            styled_disp = disp.style.map(style_pff_grade, subset=["Overall_Grade", "Off_Def_Grade", "QB_Grade"]).format({
-                "Overall_Grade": "{:.1f}", "Off_Def_Grade": "{:.1f}", "QB_Grade": "{:.1f}", "Final_Rating": "{:.1f}"
+            styled_disp = disp.style.map(style_pff_grade, subset=["OVR", "OFF", "DEF", "QB"]).format({
+                "OVR": "{:.1f}", "OFF": "{:.1f}", "DEF": "{:.1f}", "QB": "{:.1f}",
+                "Offense_Elo": "{:.0f}", "Defense_Elo": "{:.0f}", "QB_Elo": "{:.0f}"
             })
             st.dataframe(
                 styled_disp,
@@ -211,21 +206,20 @@ with tab1:
                 column_config={
                     "Rank": st.column_config.NumberColumn("#", width="small"),
                     "Logo": st.column_config.ImageColumn("", width="small"),
-                    "Overall_Grade": st.column_config.NumberColumn("OVR GRADE"),
-                    "Off_Def_Grade": st.column_config.NumberColumn("EFFICIENCY"),
-                    "QB_Grade": st.column_config.NumberColumn("QB GRADE"),
-                    "Final_Rating": st.column_config.NumberColumn("RAW ELO"),
+                    "Offense_Elo": st.column_config.NumberColumn("OFF ELO"),
+                    "Defense_Elo": st.column_config.NumberColumn("DEF ELO"),
+                    "QB_Elo": st.column_config.NumberColumn("QB ELO"),
                 }
             )
     with col_viz:
-        st.subheader("Efficiency vs. Resume Tier Map")
+        st.subheader("Offense Elo vs. Defense Elo Map")
         if data_loaded:
             fig = px.scatter(
                 df_ranks,
-                x="Base_Elo",
-                y="Weighted_EPA_Bonus",
+                x="Offense_Elo",
+                y="Defense_Elo",
                 text="Team",
-                color="Overall_Grade",
+                color="OVR",
                 color_continuous_scale=["#dc2626", "#eab308", "#10b981"],
                 template="plotly_dark",
                 height=680
@@ -234,12 +228,13 @@ with tab1:
             fig.update_layout(
                 paper_bgcolor="#121216",
                 plot_bgcolor="#09090b",
-                xaxis_title="Resume Rating (Base Elo)",
-                yaxis_title="Play-by-Play Efficiency Bonus",
+                xaxis_title="Offensive Elo Rating (1500 = Avg)",
+                yaxis_title="Defensive Elo Rating (1500 = Avg)",
                 coloraxis_showscale=False,
                 margin=dict(l=10, r=10, t=20, b=10)
             )
             st.plotly_chart(fig, use_container_width=True)
+
 with tab2:
     c_head, c_wk = st.columns([4, 1])
     with c_head:
