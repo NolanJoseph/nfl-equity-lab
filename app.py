@@ -91,69 +91,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 </style>
 """, unsafe_allow_html=True)
 
-    margin-bottom: 16px;
-}
-.stTabs [data-baseweb="tab"] {
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-weight: 600;
-    color: #e2e8f0 !important;
-}
-.stTabs [aria-selected="true"] {
-    background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 100%) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.45);
-}
-
-/* Sync Button Styling */
-.stButton > button {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    border: 1px solid #38bdf8 !important;
-    font-weight: 700 !important;
-}
-.stButton > button:hover {
-    background-color: #2563eb !important;
-    color: #ffffff !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-.stApp {
-    background: radial-gradient(circle at 15% 0%, #111d38 0%, #070b14 45%, #05070e 100%);
-    color: #f1f5f9;
-}
-#MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
-header {background: transparent !important;}
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    border-radius: 14px;
-    padding: 14px;
-}
-.stTabs [data-baseweb="tab-list"] {
-    gap: 10px;
-    background: rgba(15, 23, 42, 0.85);
-    padding: 8px;
-    border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.15);
-    margin-bottom: 16px;
-}
-.stTabs [data-baseweb="tab"] {
-    border-radius: 10px;
-    padding: 10px 20px;
-    font-weight: 600;
-    color: #94a3b8;
-}
-.stTabs [aria-selected="true"] {
-    background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 100%) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.45);
-}
-</style>
-""", unsafe_allow_html=True)
-
 @st.cache_data(ttl=300)
 def load_tab(tab_name):
     encoded_tab = tab_name.replace(" ", "%20").replace("&", "%26")
@@ -238,8 +175,6 @@ with tab1:
                 "QB_Elo_Value": st.column_config.NumberColumn("Active QB Elo", format="%+.1f"),
             }
         )
-
-
 with tab2:
     c_head, c_wk = st.columns([3, 1])
     with c_head:
