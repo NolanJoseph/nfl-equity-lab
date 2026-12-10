@@ -370,7 +370,7 @@ with tab3:
         st.info(f"Schedule data loading error: {e}")
 with tab4:
     st.markdown("### 🔥 MATCHUP FUNNEL & SKILL PLAYER PROP EDGE FINDER")
-        st.markdown("""
+    st.markdown("""
     <div style="background:#121216;border:1px solid #27272a;border-left:4px solid #10b981;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:0.84rem;line-height:1.5;">
         <div style="font-weight:800;color:#10b981;font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">📖 HOW TO READ MATCHUP FUNNELS & PROP EDGES</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;color:#d4d4d8;">
