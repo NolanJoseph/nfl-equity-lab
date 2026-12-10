@@ -23,12 +23,15 @@ TEAM_INFO = {
 }
 
 def get_logo(team):
-    slug = TEAM_INFO.get(team, ("nfl", "#3b82f6"))[0]
+    t = str(team).strip().upper()
+    slug = TEAM_INFO.get(t, ("nfl", "#3b82f6"))[0]
     cdn = ".".join(["a", "espncdn", "com"])
     return f"https://{cdn}/i/teamlogos/nfl/500/{slug}.png"
 
-def get_color(team):
-    return TEAM_INFO.get(team, ("nfl", "#3b82f6"))[1]
+def team_badge(team, size=24, bold=True):
+    t = str(team).strip().upper()
+    w = "800" if bold else "600"
+    return f"<div style='display:inline-flex;align-items:center;gap:8px;'><img src='{get_logo(t)}' width='{size}' height='{size}' style='object-fit:contain;'><span style='font-weight:{w};color:#ffffff;'>{t}</span></div>"
 
 def elo_pill(val):
     v = float(val)
@@ -46,12 +49,11 @@ def elo_pill(val):
 
 st.markdown("""
 <style>
-@import url('https://googleapis.com');
 .stApp { background-color: #09090b; color: #ffffff; font-family: 'Inter', sans-serif; }
 #MainMenu, footer, header { visibility: hidden; }
-.pro-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #111115; border-radius: 10px; overflow: hidden; }
-.pro-table th { background: #18181d; color: #a1a1aa; font-family: 'Barlow Condensed', sans-serif; font-size: 0.88rem; letter-spacing: 1px; text-transform: uppercase; padding: 11px 12px; text-align: left; border-bottom: 2px solid #27272a; }
-.pro-table td { padding: 10px 12px; border-bottom: 1px solid #1f1f26; color: #ffffff; vertical-align: middle; }
+.pro-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #111115; border-radius: 10px; overflow: hidden; }
+.pro-table th { background: #18181d; color: #a1a1aa; font-size: 0.82rem; letter-spacing: 0.8px; text-transform: uppercase; padding: 10px 12px; text-align: left; border-bottom: 2px solid #27272a; }
+.pro-table td { padding: 9px 12px; border-bottom: 1px solid #1f1f26; color: #ffffff; vertical-align: middle; }
 .pro-table tr:hover { background: #1a1a22; }
 .stTabs [data-baseweb="tab-list"] { gap: 6px; background: #121216; padding: 6px; border-radius: 10px; border: 1px solid #27272a; }
 .stTabs [data-baseweb="tab"] { border-radius: 8px; padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 0.82rem; }
@@ -79,7 +81,7 @@ with c_hero:
     hero = (
         '<div style="background:linear-gradient(120deg,#121218,#181822);border:1px solid #27272a;border-left:5px solid #10b981;border-radius:12px;padding:20px 26px;margin-bottom:16px;">'
         '<div style="color:#10b981;font-size:0.75rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;">⚡ 2026–27 FRONT-OFFICE ANALYTICS</div>'
-        '<div style="font-family:Barlow Condensed,sans-serif;font-size:2.4rem;font-weight:800;color:#ffffff;line-height:1.1;margin-top:4px;">NFL EQUITY LAB</div>'
+        '<div style="font-size:2.3rem;font-weight:800;color:#ffffff;line-height:1.1;margin-top:4px;">NFL EQUITY LAB</div>'
         '<div style="color:#a1a1aa;font-size:0.92rem;margin-top:4px;">Unit Elo Rankings • Micro & Macro Efficiency Lab • 10,000-Run Monte Carlo Odds • Market Edges</div>'
         '</div>'
     )
@@ -158,11 +160,10 @@ with tab1:
             sorted_df = df_ranks.sort_values(by=sort_col, ascending=False).reset_index(drop=True)
             rows_html = []
             for idx, r in sorted_df.iterrows():
-                tm = r["Team"]
                 rows_html.append(
                     f"<tr>"
                     f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
-                    f"<td><div style='display:flex;align-items:center;gap:10px;'><img src='{get_logo(tm)}' width='28'><span style='font-weight:800;font-size:1rem;'>{tm}</span></div></td>"
+                    f"<td>{team_badge(r['Team'], size=28)}</td>"
                     f"<td>{elo_pill(r['Final_Rating'])}</td>"
                     f"<td>{elo_pill(r['Offense_Elo'])}</td>"
                     f"<td>{elo_pill(r['Defense_Elo'])}</td>"
@@ -197,13 +198,55 @@ with tab1:
 with tab2:
     st.markdown("### 🔬 TEAM & QUARTERBACK MICRO / MACRO EFFICIENCY LAB")
     try:
-        df_team_mm = load_tab("Team Micro Macro")
-        df_qb_mm = load_tab("QB Micro Macro")
+        df_team_mm = load_tab("Team Micro Macro").sort_values(by="Off_EPA_Play", ascending=False)
+        df_qb_mm = load_tab("QB Micro Macro").sort_values(by="EPA_Play", ascending=False)
         sub_t, sub_q = st.tabs(["🏟️ TEAM OFFENSE & DEFENSE EFFICIENCY", "🎯 QUARTERBACK MICRO EFFICIENCY"])
         with sub_t:
-            st.dataframe(df_team_mm, use_container_width=True, hide_index=True, height=620)
+            t_rows = []
+            for _, r in df_team_mm.iterrows():
+                t_rows.append(
+                    f"<tr>"
+                    f"<td>{team_badge(r['Team'], size=24)}</td>"
+                    f"<td style='font-family:monospace;font-weight:700;color:#10b981;'>{r['Off_EPA_Play']:+.3f}</td>"
+                    f"<td style='font-family:monospace;'>{r['Off_Success_Rate']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['Off_Explosive_Rate']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['Off_3rd_Conv']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['Off_RZ_TD_Rate']:.1f}%</td>"
+                    f"<td style='font-family:monospace;font-weight:700;color:#38bdf8;'>{r['Def_EPA_Allowed']:+.3f}</td>"
+                    f"<td style='font-family:monospace;'>{r['Def_Success_Allowed']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['Def_Sack_Rate']:.1f}%</td>"
+                    f"<td style='font-family:monospace;font-weight:700;'>{int(r['Turnover_Diff']):+d}</td>"
+                    f"</tr>"
+                )
+            st.markdown(
+                "<table class='pro-table'><thead><tr>"
+                "<th>TEAM</th><th>OFF EPA</th><th>OFF SUCC%</th><th>EXP%</th><th>3RD%</th><th>RZ TD%</th><th>DEF EPA</th><th>DEF SUCC%</th><th>SACK%</th><th>TO DIFF</th>"
+                "</tr></thead><tbody>" + "".join(t_rows) + "</tbody></table>",
+                unsafe_allow_html=True
+            )
         with sub_q:
-            st.dataframe(df_qb_mm.sort_values(by="EPA_Play", ascending=False), use_container_width=True, hide_index=True, height=620)
+            q_rows = []
+            for idx, r in df_qb_mm.reset_index(drop=True).iterrows():
+                q_rows.append(
+                    f"<tr>"
+                    f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
+                    f"<td style='font-weight:700;'>{r['Quarterback']}</td>"
+                    f"<td>{team_badge(r['Team'], size=24)}</td>"
+                    f"<td style='font-family:monospace;'>{int(r['Dropbacks'])}</td>"
+                    f"<td style='font-family:monospace;font-weight:700;color:#10b981;'>{r['EPA_Play']:+.3f}</td>"
+                    f"<td style='font-family:monospace;'>{r['Success_Rate']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['CPOE']:+.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['Air_Yards']:.1f} / {r['YAC']:.1f}</td>"
+                    f"<td style='font-family:monospace;'>{r['Sack_Rate']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{int(r['Pass_TDs'])} / {int(r['INTs'])}</td>"
+                    f"</tr>"
+                )
+            st.markdown(
+                "<table class='pro-table'><thead><tr>"
+                "<th>RK</th><th>QUARTERBACK</th><th>TEAM</th><th>DB</th><th>EPA/PLAY</th><th>SUCC%</th><th>CPOE</th><th>AIR / YAC</th><th>SACK%</th><th>TD / INT</th>"
+                "</tr></thead><tbody>" + "".join(q_rows) + "</tbody></table>",
+                unsafe_allow_html=True
+            )
     except Exception as e:
         st.info(f"Run Cell 3 & Cell 5 in Colab to populate Micro/Macro Efficiency tabs ({e}).")
 with tab3:
@@ -252,12 +295,19 @@ with tab3:
                 inj_txt = str(g["Injury_Report"]) if pd.notna(g["Injury_Report"]) else "Healthy / No Major Outs"
                 inj_pts = str(g["Injury_Net_Pts"]) if pd.notna(g["Injury_Net_Pts"]) else "0.0 pts"
 
-                inj_banner = (
-                    f"<div style='background:rgba(220,38,38,0.12);border-left:3px solid #dc2626;padding:7px 11px;border-radius:0 6px 6px 0;margin-top:10px;font-size:0.82rem;color:#fca5a5;'>"
-                    f"🏥 <b>Injuries ({inj_pts}):</b> {inj_txt}</div>"
-                    if inj_txt != "Healthy / No Major Outs"
-                    else "<div style='background:rgba(16,185,129,0.08);border-left:3px solid #10b981;padding:6px 11px;border-radius:0 6px 6px 0;margin-top:10px;font-size:0.8rem;color:#6ee7b7;'>✅ Healthy / No Major Star Outs</div>"
-                )
+                if inj_txt != "Healthy / No Major Outs":
+                    items_html = []
+                    for item in inj_txt.split(" | "):
+                        part_tm = item.split(":")[0].strip() if ":" in item else ""
+                        logo_tag = f"<img src='{get_logo(part_tm)}' width='16' style='vertical-align:middle;margin-right:5px;'>" if part_tm in TEAM_INFO else ""
+                        items_html.append(f"<div style='margin-top:4px;'>{logo_tag}<span style='color:#fca5a5;'>{item}</span></div>")
+                    inj_banner = (
+                        f"<div style='background:rgba(220,38,38,0.12);border-left:3px solid #dc2626;padding:8px 11px;border-radius:0 6px 6px 0;margin-top:10px;font-size:0.82rem;'>"
+                        f"<div style='color:#f87171;font-weight:800;font-size:0.74rem;letter-spacing:0.5px;'>🏥 INJURY REPORT & SPREAD IMPACT ({inj_pts})</div>"
+                        f"{''.join(items_html)}</div>"
+                    )
+                else:
+                    inj_banner = "<div style='background:rgba(16,185,129,0.08);border-left:3px solid #10b981;padding:6px 11px;border-radius:0 6px 6px 0;margin-top:10px;font-size:0.8rem;color:#6ee7b7;'>✅ Healthy / No Major Star Outs</div>"
 
                 card_html = (
                     f"<div class='{card_cls}'>"
@@ -290,11 +340,10 @@ with tab4:
     if data_loaded:
         rows_mc = []
         for idx, r in df_mc.iterrows():
-            tm = r["Team"]
             rows_mc.append(
                 f"<tr>"
                 f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
-                f"<td><div style='display:flex;align-items:center;gap:10px;'><img src='{get_logo(tm)}' width='26'><span style='font-weight:800;'>{tm}</span></div></td>"
+                f"<td>{team_badge(r['Team'], size=26)}</td>"
                 f"<td style='color:#a1a1aa;'>{r['Conf']}</td>"
                 f"<td style='font-family:monospace;font-weight:700;'>{r['Proj_Wins']:.1f}</td>"
                 f"<td style='font-family:monospace;color:#38bdf8;font-weight:700;'>{r['Playoff%']:.1f}%</td>"
@@ -330,12 +379,16 @@ with tab5:
         diff = (0.60 * (hd["Final_Rating"] - ad["Final_Rating"])) + (0.40 * sty) + hfa_val
         h_prob = 1 / (1 + 10 ** (-diff / 400))
         sp = diff / 25.0
-
-        m1, m2, m3 = st.columns(3)
-        m1.metric(f"{away_sim} Win Probability", f"{(1-h_prob)*100:.1f}%")
-        m2.metric(f"{home_sim} Win Probability", f"{h_prob*100:.1f}%")
         fav_str = f"{home_sim} -{abs(sp):.1f}" if sp > 0 else (f"{away_sim} -{abs(sp):.1f}" if sp < 0 else "Pick'em")
-        m3.metric("Projected Model Spread", fav_str)
+
+        sim_banner = (
+            f"<div style='background:#121216;border:1px solid #27272a;border-radius:12px;padding:18px 24px;margin-top:10px;display:flex;justify-content:space-around;align-items:center;'>"
+            f"<div style='text-align:center;'><img src='{get_logo(away_sim)}' width='54'><div style='font-size:1.3rem;font-weight:800;margin-top:4px;'>{away_sim}</div><div style='color:#38bdf8;font-family:monospace;font-size:1.2rem;font-weight:800;'>{(1-h_prob)*100:.1f}%</div></div>"
+            f"<div style='text-align:center;'><div style='color:#a1a1aa;font-size:0.75rem;font-weight:700;'>PROJECTED LINE</div><div style='background:#10b981;color:#000;padding:6px 16px;border-radius:8px;font-size:1.35rem;font-weight:800;font-family:monospace;margin-top:6px;'>{fav_str}</div></div>"
+            f"<div style='text-align:center;'><img src='{get_logo(home_sim)}' width='54'><div style='font-size:1.3rem;font-weight:800;margin-top:4px;'>{home_sim}</div><div style='color:#10b981;font-family:monospace;font-size:1.2rem;font-weight:800;'>{h_prob*100:.1f}%</div></div>"
+            f"</div>"
+        )
+        st.markdown(sim_banner, unsafe_allow_html=True)
 
 with tab6:
     st.markdown("### 📊 POSITION ELO LEADERBOARDS (RATE + VOLUME Z-SCORE)")
@@ -358,13 +411,12 @@ with tab6:
         sub_p = sub_p.sort_values(by="Pos_Elo", ascending=False).reset_index(drop=True)
         p_rows = []
         for idx, r in sub_p.iterrows():
-            tm = r["Team"]
             p_rows.append(
                 f"<tr>"
                 f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
                 f"<td><span style='background:#27272a;color:#10b981;padding:2px 8px;border-radius:4px;font-weight:800;font-size:0.78rem;'>{r['Pos']}</span></td>"
                 f"<td style='font-weight:700;'>{r['Player']}</td>"
-                f"<td><div style='display:flex;align-items:center;gap:8px;'><img src='{get_logo(tm)}' width='24'><span>{tm}</span></div></td>"
+                f"<td>{team_badge(r['Team'], size=24)}</td>"
                 f"<td style='font-family:monospace;color:#a1a1aa;'>{r['Volume']}</td>"
                 f"<td>{elo_pill(r['Pos_Elo'])}</td>"
                 f"<td style='color:#d4d4d8;font-size:0.84rem;'>{r['Key_Metric']}</td>"
@@ -385,10 +437,39 @@ with tab7:
         st.markdown("### 📈 WEEKLY MODEL ACCURACY (SU & ATS)")
         try:
             df_acc = load_tab("Model Accuracy")
-            st.dataframe(df_acc, use_container_width=True, hide_index=True, height=560)
+            a_rows = []
+            for _, r in df_acc.iterrows():
+                a_rows.append(
+                    f"<tr>"
+                    f"<td style='font-weight:800;'>Week {int(r['Week'])}</td>"
+                    f"<td style='font-family:monospace;'>{int(r['Games'])}</td>"
+                    f"<td style='font-family:monospace;color:#10b981;font-weight:700;'>{r['Straight_Up']} ({r['SU_Win%']:.1f}%)</td>"
+                    f"<td style='font-family:monospace;color:#38bdf8;font-weight:700;'>{r['ATS_Record']} ({r['ATS_Win%']:.1f}%)</td>"
+                    f"</tr>"
+                )
+            st.markdown(
+                "<table class='pro-table'><thead><tr><th>WEEK</th><th>GAMES</th><th>STRAIGHT UP</th><th>AGAINST SPREAD</th></tr></thead><tbody>"
+                + "".join(a_rows) + "</tbody></table>",
+                unsafe_allow_html=True
+            )
         except Exception as e:
             st.info(f"Accuracy tab unavailable: {e}")
     with c_a2:
         st.markdown("### 🧠 4TH-DOWN COACHING AGGRESSION & WP")
         if data_loaded:
-            st.dataframe(df_risk, use_container_width=True, hide_index=True, height=560)
+            r_rows = []
+            for idx, r in df_risk.reset_index(drop=True).iterrows():
+                r_rows.append(
+                    f"<tr>"
+                    f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
+                    f"<td>{team_badge(r['posteam'], size=24)}</td>"
+                    f"<td style='font-family:monospace;'>{int(r['Attempts'])}</td>"
+                    f"<td style='font-family:monospace;'>{r['Conversion%']:.1f}%</td>"
+                    f"<td style='font-family:monospace;font-weight:700;color:#10b981;'>{r['Total_WP_Gained%']:+.1f}%</td>"
+                    f"</tr>"
+                )
+            st.markdown(
+                "<table class='pro-table'><thead><tr><th>RK</th><th>TEAM</th><th>ATT</th><th>CONV%</th><th>NET WP GAINED</th></tr></thead><tbody>"
+                + "".join(r_rows) + "</tbody></table>",
+                unsafe_allow_html=True
+            )
