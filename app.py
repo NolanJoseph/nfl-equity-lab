@@ -27,7 +27,6 @@ def get_logo(team):
     cdn = ".".join(["a", "espncdn", "com"])
     return f"https://{cdn}/i/teamlogos/nfl/500/{slug}.png"
 
-# High-contrast Elo cell coloring (Dark bg = white text; Bright bg = black text)
 def style_elo(val):
     try:
         v = float(val)
@@ -44,7 +43,6 @@ def style_elo(val):
     except Exception:
         return ""
 
-# Strict High-Contrast CSS: Black Backgrounds = White Text | White/Light Inputs = Black Text
 st.markdown("""
 <style>
 .stApp {
@@ -55,7 +53,6 @@ st.markdown("""
 footer {visibility: hidden;}
 header {background: transparent !important;}
 
-/* Dark surface text = pure white */
 .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp span, .stApp label {
     color: #ffffff !important;
 }
@@ -74,7 +71,6 @@ header {background: transparent !important;}
     color: #a1a1aa !important;
 }
 
-/* Dark Cards */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: #141418 !important;
     border: 1px solid #27272a !important;
@@ -82,7 +78,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 14px;
 }
 
-/* White/Light Dropdowns & Number Inputs = Black Text */
 div[data-baseweb="select"] > div,
 div[data-baseweb="input"] > div,
 input[type="number"],
@@ -99,7 +94,6 @@ ul[role="listbox"] span {
     background-color: #ffffff !important;
 }
 
-/* Navigation Tabs: Inactive (Dark = White Text) | Active (Bright Green = Black Text) */
 .stTabs [data-baseweb="tab-list"] {
     gap: 6px;
     background-color: #141418;
@@ -126,7 +120,6 @@ ul[role="listbox"] span {
     font-weight: 800 !important;
 }
 
-/* Refresh Button: Dark = White Text | Hover Green = Black Text */
 .stButton > button {
     background-color: #18181b !important;
     border: 1px solid #10b981 !important;
@@ -157,7 +150,7 @@ with st.container(border=True):
     b1, b2 = st.columns([5, 1])
     with b1:
         st.title("📊 NFL EQUITY LAB // 2026–27 PRO ANALYTICS")
-        st.caption("TEAM, UNIT & POSITION ELO RATINGS • MONTE CARLO SIMULATIONS • MARKET EDGES")
+        st.caption("OPP-ADJUSTED TEAM, UNIT & POSITION ELOS • SPECIAL TEAMS • WEATHER • MODEL ACCURACY")
     with b2:
         st.write("")
         if st.button("↻ REFRESH DATA", use_container_width=True):
@@ -167,7 +160,6 @@ with st.container(border=True):
 try:
     df_ranks = load_tab("Power Rankings")
     df_mc = load_tab("Playoff & SB LXI Odds")
-    df_qb = load_tab("QB Elo Leaderboard")
     df_risk = load_tab("4th Down Risk Report")
     data_loaded = True
 except Exception as e:
@@ -178,8 +170,7 @@ if data_loaded:
     t1 = df_ranks.iloc[0]
     best_off = df_ranks.sort_values("Offense_Elo", ascending=False).iloc[0]
     best_def = df_ranks.sort_values("Defense_Elo", ascending=False).iloc[0]
-    qb1 = df_qb.iloc[0]
-    top_qb_elo = round(1500.0 + (qb1["QB_Elo_Value"] * 1.5), 1)
+    best_qb = df_ranks.sort_values("QB_Elo", ascending=False).iloc[0]
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
@@ -191,7 +182,7 @@ if data_loaded:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
             c1.image(get_logo(best_off["Team"]), width=46)
-            c2.metric("#1 Offense Unit", best_off["Team"], f"{best_off['Offense_Elo']:.1f} Off Elo")
+            c2.metric("#1 Non-QB Offense", best_off["Team"], f"{best_off['Offense_Elo']:.1f} Off Elo")
     with k3:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
@@ -200,26 +191,27 @@ if data_loaded:
     with k4:
         with st.container(border=True):
             c1, c2 = st.columns([1, 3])
-            c1.image(get_logo(qb1["Team"]), width=46)
-            c2.metric("#1 Quarterback", qb1["Quarterback"], f"{top_qb_elo:.1f} QB Elo")
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "TEAM ELO RATINGS (OVR / OFF / DEF / QB)",
-    "WEEKLY BETTING & LINE EDGES",
+            c1.image(get_logo(best_qb["Team"]), width=46)
+            c2.metric("#1 Starting QB", best_qb["Active_QB"], f"{best_qb['QB_Elo']:.1f} QB Elo")
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "TEAM & UNIT ELOS",
+    "WEEKLY BETTING & WEATHER",
     "PLAYOFF & SB LXI ODDS",
     "MATCHUP SIMULATOR",
-    "POSITION ELO LEADERBOARDS"
+    "POSITION ELOS (8 POSITIONS)",
+    "MODEL ACCURACY LOG"
 ])
 
 with tab1:
-    col_tbl, col_viz = st.columns([1.45, 1])
+    col_tbl, col_viz = st.columns([1.5, 1])
     with col_tbl:
-        st.subheader("2026–27 Team & Unit Elo Ratings (1500 = Avg)")
+        st.subheader("2026–27 De-Duplicated Team & Unit Elos (1500 = Avg)")
         if data_loaded:
-            disp = df_ranks[["Rank", "Team", "Active_QB", "Final_Rating", "Offense_Elo", "Defense_Elo", "QB_Elo"]].copy()
+            cols_want = [c for c in ["Rank", "Team", "Active_QB", "Final_Rating", "Offense_Elo", "Defense_Elo", "QB_Elo", "ST_Elo"] if c in df_ranks.columns]
+            disp = df_ranks[cols_want].copy()
             disp.insert(1, "Logo", disp["Team"].apply(get_logo))
-            styled_disp = disp.style.map(style_elo, subset=["Final_Rating", "Offense_Elo", "Defense_Elo", "QB_Elo"]).format({
-                "Final_Rating": "{:.1f}", "Offense_Elo": "{:.1f}", "Defense_Elo": "{:.1f}", "QB_Elo": "{:.1f}"
-            })
+            elo_cols = [c for c in ["Final_Rating", "Offense_Elo", "Defense_Elo", "QB_Elo", "ST_Elo"] if c in disp.columns]
+            styled_disp = disp.style.map(style_elo, subset=elo_cols).format({c: "{:.1f}" for c in elo_cols})
             st.dataframe(
                 styled_disp,
                 use_container_width=True,
@@ -232,10 +224,11 @@ with tab1:
                     "Offense_Elo": st.column_config.NumberColumn("OFF ELO"),
                     "Defense_Elo": st.column_config.NumberColumn("DEF ELO"),
                     "QB_Elo": st.column_config.NumberColumn("QB ELO"),
+                    "ST_Elo": st.column_config.NumberColumn("ST ELO"),
                 }
             )
     with col_viz:
-        st.subheader("Offense Elo vs. Defense Elo Map")
+        st.subheader("Non-QB Offense vs. Defense Elo Map")
         if data_loaded:
             fig = px.scatter(
                 df_ranks,
@@ -252,8 +245,8 @@ with tab1:
                 paper_bgcolor="#141418",
                 plot_bgcolor="#09090b",
                 font=dict(color="#ffffff"),
-                xaxis_title="Offensive Elo Rating (1500 = Avg)",
-                yaxis_title="Defensive Elo Rating (1500 = Avg)",
+                xaxis_title="Non-QB Offensive Elo (1500 = Avg)",
+                yaxis_title="Defensive Elo (1500 = Avg)",
                 coloraxis_showscale=False,
                 margin=dict(l=10, r=10, t=20, b=10)
             )
@@ -262,8 +255,8 @@ with tab1:
 with tab2:
     c_head, c_wk = st.columns([4, 1])
     with c_head:
-        st.subheader("Weekly Model Projections vs. Market Spreads")
-        st.caption("Emerald badges indicate a 3.0+ point model edge over Vegas lines.")
+        st.subheader("Weekly Model Projections, Weather & Vegas Line Edges")
+        st.caption("Includes high-wind outdoor compression, rest differentials, and 3.0+ pt Vegas value signals.")
     with c_wk:
         week_num = st.number_input("NFL Week", min_value=1, max_value=22, value=15)
 
@@ -272,14 +265,15 @@ with tab2:
         for _, row in df_week.iterrows():
             away, home = row["Away"], row["Home"]
             is_edge = "VALUE:" in str(row["Market_Signal"])
+            wx = row["Weather"] if "Weather" in df_week.columns else ""
             with st.container(border=True):
-                m1, m2, m3, m4, m5 = st.columns([1.3, 2.4, 2, 1.5, 1.5])
+                m1, m2, m3, m4, m5 = st.columns([1.4, 2.4, 2, 1.5, 1.5])
                 with m1:
-                    st.caption(f"{row['Date']}")
+                    st.caption(f"{row['Date']} • {wx}")
                     if is_edge:
                         st.success(f"EDGE: {row['Market_Signal']}")
                     else:
-                        st.info("NO EDGE")
+                        st.info("ALIGNED")
                 with m2:
                     tc1, tc2, tc3 = st.columns([1, 1, 2.2])
                     tc1.image(get_logo(away), width=36)
@@ -354,11 +348,11 @@ with tab4:
                     st.metric(f"{home_t} Win Prob", f"{home_wp*100:.1f}%")
 
 with tab5:
-    st.subheader("2026–27 Position-by-Position Elo Leaderboards (1500 = Avg)")
+    st.subheader("2026–27 Opponent-Adjusted Position Elo Leaderboards (1500 = Avg)")
     try:
         df_pos = load_tab("Position Elos")
-        pos_tabs = st.tabs(["QB", "RB", "WR", "TE", "OL (UNITS)", "DL / EDGE", "LB / DB", "4TH-DOWN RISK"])
-        pos_keys = ["QB", "RB", "WR", "TE", "OL", "DL", "LB/DB"]
+        pos_tabs = st.tabs(["QB", "RB", "WR", "TE", "OL (UNITS)", "DL / EDGE", "LB", "DB", "4TH-DOWN RISK"])
+        pos_keys = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"]
 
         for idx, p_key in enumerate(pos_keys):
             with pos_tabs[idx]:
@@ -381,9 +375,17 @@ with tab5:
                     }
                 )
 
-        with pos_tabs[7]:
+        with pos_tabs[8]:
             rk_disp = df_risk.copy()
             rk_disp.insert(1, "Logo", rk_disp["posteam"].apply(get_logo))
             st.dataframe(rk_disp, use_container_width=True, hide_index=True, height=600)
     except Exception:
-        st.info("Run Step 17 in Google Colab to sync the 'Position Elos' tab!")
+        st.info("Run the Elite Upgrade cells in Google Colab to sync the updated 'Position Elos' tab!")
+
+with tab6:
+    st.subheader("2026–27 Season Model Performance & Vegas ATS Log")
+    try:
+        df_acc = load_tab("Model Accuracy")
+        st.dataframe(df_acc, use_container_width=True, hide_index=True, height=600)
+    except Exception:
+        st.info("Run Colab Part 2 to generate the 'Model Accuracy' tab!")
