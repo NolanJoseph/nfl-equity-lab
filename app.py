@@ -261,7 +261,7 @@ with tab2:
 with tab3:
     c_h, c_w = st.columns([4, 1])
     with c_h:
-        st.markdown("### WEEKLY SLATE, WEATHER & VEGAS LINE EDGES")
+        st.markdown("### WEEKLY SLATE, WEATHER, INJURIES & VEGAS EDGES")
     with c_w:
         week_num = st.number_input("NFL Week", min_value=1, max_value=22, value=15)
 
@@ -271,8 +271,10 @@ with tab3:
             a, h = r["Away"], r["Home"]
             is_edge = "VALUE:" in str(r["Market_Signal"])
             wx = r["Weather"] if "Weather" in df_week.columns else ""
+            inj_txt = r["Injury_Notes"] if "Injury_Notes" in df_week.columns else ""
             h_col = get_color(h)
             badge = f"<span style='background:#059669;color:#fff;padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:800;'>🔥 {r['Market_Signal']} (+{r['Point_Edge']} PTS)</span>" if is_edge else f"<span style='background:#27272a;color:#a1a1aa;padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;'>ALIGNED ({r['Point_Edge']} PTS)</span>"
+            inj_bar = f"<div style='margin-top:10px;padding-top:8px;border-top:1px solid #1f1f26;color:#fbbf24;font-size:0.8rem;font-weight:600;'>🏥 Injury Impact: {inj_txt}</div>" if inj_txt and inj_txt != "Healthy / No Major Outs" else ""
             card = (
                 f"<div style='background:#121216;border:1px solid {'#10b981' if is_edge else '#27272a'};border-top:4px solid {h_col};border-radius:12px;padding:16px 22px;margin-bottom:12px;'>"
                 f"<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;'>"
@@ -286,11 +288,12 @@ with tab3:
                 f"<div><div style='color:#a1a1aa;font-size:0.7rem;font-weight:700;'>WIN PROBABILITY</div><div style='font-weight:800;font-size:1rem;'>{a} {r['Away_Win%']} &nbsp;|&nbsp; {h} {r['Home_Win%']}</div></div>"
                 f"<div><div style='color:#a1a1aa;font-size:0.7rem;font-weight:700;'>MODEL LINE</div><div style='font-weight:800;font-size:1.1rem;color:#10b981;font-family:monospace;'>{r['Model_Spread']}</div></div>"
                 f"<div><div style='color:#a1a1aa;font-size:0.7rem;font-weight:700;'>VEGAS LINE</div><div style='font-weight:700;font-size:1.1rem;color:#e4e4e7;font-family:monospace;'>{r['Vegas_Spread']}</div></div>"
-                f"</div></div></div>"
+                f"</div></div>{inj_bar}</div>"
             )
             st.markdown(card, unsafe_allow_html=True)
     except Exception:
         st.info(f"No schedule tab published yet for Week {week_num}.")
+
 
 with tab4:
     st.markdown("### 10,000-RUN MONTE CARLO PLAYOFF & SUPER BOWL LXI SIMULATOR")
