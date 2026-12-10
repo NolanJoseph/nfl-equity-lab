@@ -7,7 +7,7 @@ SHEET_ID = "1eH-bWkyFZyS4ygVn_Vmn_LxcplXLb4AvqnmAWaARzSs"
 
 def load_tab(tab_name):
     encoded_tab = tab_name.replace(" ", "%20").replace("&", "%26")
-    base_url = "https://google.com"
+        base_url = "https://google.com"
     url = f"{base_url}{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={encoded_tab}"
     return pd.read_csv(url)
 
