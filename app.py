@@ -45,18 +45,18 @@ def elo_pill(val):
         bg, fg = "#f97316", "#000000"
     else:
         bg, fg = "#dc2626", "#ffffff"
-    return f'<span style="background:{bg};color:{fg};padding:4px 10px;border-radius:6px;font-weight:800;font-family:monospace;font-size:0.9rem;">{v:.1f}</span>'
+    return f'<span style="background:{bg};color:{fg};padding:3px 9px;border-radius:6px;font-weight:800;font-family:monospace;font-size:0.85rem;">{v:.1f}</span>'
 
 st.markdown("""
 <style>
 .stApp { background-color: #09090b; color: #ffffff; font-family: 'Inter', sans-serif; }
 #MainMenu, footer, header { visibility: hidden; }
-.pro-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #111115; border-radius: 10px; overflow: hidden; }
-.pro-table th { background: #18181d; color: #a1a1aa; font-size: 0.82rem; letter-spacing: 0.8px; text-transform: uppercase; padding: 10px 12px; text-align: left; border-bottom: 2px solid #27272a; }
-.pro-table td { padding: 9px 12px; border-bottom: 1px solid #1f1f26; color: #ffffff; vertical-align: middle; }
+.pro-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: #111115; border-radius: 10px; overflow: hidden; }
+.pro-table th { background: #18181d; color: #a1a1aa; font-size: 0.78rem; letter-spacing: 0.7px; text-transform: uppercase; padding: 10px 10px; text-align: left; border-bottom: 2px solid #27272a; }
+.pro-table td { padding: 9px 10px; border-bottom: 1px solid #1f1f26; color: #ffffff; vertical-align: middle; }
 .pro-table tr:hover { background: #1a1a22; }
-.stTabs [data-baseweb="tab-list"] { gap: 6px; background: #121216; padding: 6px; border-radius: 10px; border: 1px solid #27272a; }
-.stTabs [data-baseweb="tab"] { border-radius: 8px; padding: 10px 16px; font-weight: 700; text-transform: uppercase; font-size: 0.82rem; }
+.stTabs [data-baseweb="tab-list"] { gap: 5px; background: #121216; padding: 6px; border-radius: 10px; border: 1px solid #27272a; flex-wrap: wrap; }
+.stTabs [data-baseweb="tab"] { border-radius: 8px; padding: 9px 13px; font-weight: 700; text-transform: uppercase; font-size: 0.78rem; }
 .stTabs [data-baseweb="tab"] p { color: #a1a1aa !important; }
 .stTabs [aria-selected="true"] { background: #10b981 !important; }
 .stTabs [aria-selected="true"] p { color: #000000 !important; font-weight: 800 !important; }
@@ -79,10 +79,10 @@ def load_tab(tab_name):
 c_hero, c_btn = st.columns([5, 1])
 with c_hero:
     hero = (
-        '<div style="background:linear-gradient(120deg,#121218,#181822);border:1px solid #27272a;border-left:5px solid #10b981;border-radius:12px;padding:20px 26px;margin-bottom:16px;">'
-        '<div style="color:#10b981;font-size:0.75rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;">⚡ 2026–27 FRONT-OFFICE ANALYTICS</div>'
-        '<div style="font-size:2.3rem;font-weight:800;color:#ffffff;line-height:1.1;margin-top:4px;">NFL EQUITY LAB</div>'
-        '<div style="color:#a1a1aa;font-size:0.92rem;margin-top:4px;">Unit Elo Rankings • Micro & Macro Efficiency Lab • 10,000-Run Monte Carlo Odds • Market Edges</div>'
+        '<div style="background:linear-gradient(120deg,#121218,#181822);border:1px solid #27272a;border-left:5px solid #10b981;border-radius:12px;padding:18px 24px;margin-bottom:14px;">'
+        '<div style="color:#10b981;font-size:0.74rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;">⚡ 2026–27 FRONT-OFFICE ANALYTICS</div>'
+        '<div style="font-size:2.2rem;font-weight:800;color:#ffffff;line-height:1.1;margin-top:4px;">NFL EQUITY LAB</div>'
+        '<div style="color:#a1a1aa;font-size:0.9rem;margin-top:4px;">Unit Elo Rankings • Offense/Defense Micro & Macro • Matchup Funnels & Prop Edges • Team Deep-Dives</div>'
         '</div>'
     )
     st.markdown(hero, unsafe_allow_html=True)
@@ -117,30 +117,32 @@ if data_loaded:
     cols = st.columns(4)
     for idx, (lbl, tm, stat, accent) in enumerate(cards_data):
         card_html = (
-            f'<div style="background:#121216;border:1px solid #27272a;border-top:3px solid {accent};border-radius:10px;padding:14px 18px;margin-bottom:14px;">'
-            f'<div style="color:#a1a1aa;font-size:0.72rem;font-weight:700;letter-spacing:1px;">{lbl}</div>'
-            f'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">'
-            f'<div style="display:flex;align-items:center;gap:10px;"><img src="{get_logo(tm)}" width="38"><span style="font-size:1.45rem;font-weight:800;color:#fff;">{tm}</span></div>'
-            f'<span style="background:rgba(255,255,255,0.08);color:{accent};padding:4px 10px;border-radius:6px;font-weight:800;font-family:monospace;">{stat}</span>'
+            f'<div style="background:#121216;border:1px solid #27272a;border-top:3px solid {accent};border-radius:10px;padding:12px 16px;margin-bottom:14px;">'
+            f'<div style="color:#a1a1aa;font-size:0.7rem;font-weight:700;letter-spacing:1px;">{lbl}</div>'
+            f'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">'
+            f'<div style="display:flex;align-items:center;gap:10px;"><img src="{get_logo(tm)}" width="34"><span style="font-size:1.35rem;font-weight:800;color:#fff;">{tm}</span></div>'
+            f'<span style="background:rgba(255,255,255,0.08);color:{accent};padding:3px 9px;border-radius:6px;font-weight:800;font-family:monospace;">{stat}</span>'
             f'</div></div>'
         )
         cols[idx].markdown(card_html, unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
     "🏆 POWER RANKINGS",
-    "🔬 MICRO & MACRO STATS",
+    "🔬 MICRO & MACRO",
     "🎯 WEEKLY MATCHUPS",
+    "🔥 MATCHUP FUNNEL",
+    "🏟️ TEAM PROFILE",
     "🎲 SUPER BOWL ODDS",
     "⚡ SIMULATOR",
     "📊 POSITION ELOS",
     "📈 ACCURACY"
 ])
 with tab1:
-    col_tbl, col_viz = st.columns([1.5, 1])
+    col_tbl, col_viz = st.columns([1.75, 1])
     with col_tbl:
-        r_hdr, r_srt = st.columns([2, 1.4])
+        r_hdr, r_srt = st.columns([2, 1.3])
         with r_hdr:
-            st.markdown("### 2026–27 STYLISTIC & UNIT POWER RANKINGS")
+            st.markdown("### 2026–27 UNIT POWER RANKINGS")
         with r_srt:
             sort_opts = {
                 "Team Elo (Overall)": "Final_Rating",
@@ -163,25 +165,27 @@ with tab1:
                 rows_html.append(
                     f"<tr>"
                     f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
-                    f"<td>{team_badge(r['Team'], size=28)}</td>"
+                    f"<td>{team_badge(r['Team'], size=26)}</td>"
                     f"<td>{elo_pill(r['Final_Rating'])}</td>"
                     f"<td>{elo_pill(r['Offense_Elo'])}</td>"
                     f"<td>{elo_pill(r['Defense_Elo'])}</td>"
-                    f"<td style='color:#a1a1aa;font-family:monospace;'>{r['Pass_Off']:.0f} / {r['Rush_Off']:.0f}</td>"
-                    f"<td style='color:#a1a1aa;font-family:monospace;'>{r['Pass_Def']:.0f} / {r['Rush_Def']:.0f}</td>"
-                    f"<td style='color:#a1a1aa;font-family:monospace;'>{r['ST_Elo']:.0f}</td>"
+                    f"<td>{elo_pill(r['Pass_Off'])}</td>"
+                    f"<td>{elo_pill(r['Rush_Off'])}</td>"
+                    f"<td>{elo_pill(r['Pass_Def'])}</td>"
+                    f"<td>{elo_pill(r['Rush_Def'])}</td>"
+                    f"<td>{elo_pill(r['ST_Elo'])}</td>"
                     f"</tr>"
                 )
             table_html = (
-                "<table class='pro-table'><thead><tr>"
-                "<th>RK</th><th>TEAM</th><th>TEAM ELO</th><th>OFF ELO</th><th>DEF ELO</th><th>PASS/RUSH OFF</th><th>PASS/RUSH DEF</th><th>ST ELO</th>"
-                "</tr></thead><tbody>" + "".join(rows_html) + "</tbody></table>"
+                "<div style='overflow-x:auto;'><table class='pro-table'><thead><tr>"
+                "<th>RK</th><th>TEAM</th><th>TEAM ELO</th><th>OFF ELO</th><th>DEF ELO</th><th>PASS OFF</th><th>RUSH OFF</th><th>PASS DEF</th><th>RUSH DEF</th><th>ST ELO</th>"
+                "</tr></thead><tbody>" + "".join(rows_html) + "</tbody></table></div>"
             )
             st.markdown(table_html, unsafe_allow_html=True)
 
     with col_viz:
         if data_loaded:
-            st.markdown("### OFFENSE VS. DEFENSE ELO QUADRANT")
+            st.markdown("### OFFENSE VS. DEFENSE QUADRANT")
             fig = px.scatter(
                 df_ranks, x="Offense_Elo", y="Defense_Elo", text="Team",
                 color="Final_Rating", color_continuous_scale=["#dc2626", "#facc15", "#10b981"]
@@ -191,40 +195,69 @@ with tab1:
             fig.update_traces(textposition="top center", marker=dict(size=12, line=dict(width=1, color="#ffffff")))
             fig.update_layout(
                 paper_bgcolor="#111115", plot_bgcolor="#111115", font=dict(color="#ffffff"),
-                height=520, margin=dict(l=15, r=15, t=20, b=15), coloraxis_showscale=False
+                height=540, margin=dict(l=15, r=15, t=20, b=15), coloraxis_showscale=False
             )
             st.plotly_chart(fig, use_container_width=True)
 
 with tab2:
-    st.markdown("### 🔬 TEAM & QUARTERBACK MICRO / MACRO EFFICIENCY LAB")
+    st.markdown("### 🔬 SEPARATED OFFENSE & DEFENSE MICRO / MACRO EFFICIENCY")
     try:
-        df_team_mm = load_tab("Team Micro Macro").sort_values(by="Off_EPA_Play", ascending=False)
+        df_team_mm = load_tab("Team Micro Macro")
         df_qb_mm = load_tab("QB Micro Macro").sort_values(by="EPA_Play", ascending=False)
-        sub_t, sub_q = st.tabs(["🏟️ TEAM OFFENSE & DEFENSE EFFICIENCY", "🎯 QUARTERBACK MICRO EFFICIENCY"])
-        with sub_t:
-            t_rows = []
-            for _, r in df_team_mm.iterrows():
-                t_rows.append(
+        sub_off, sub_def, sub_qb = st.tabs([
+            "⚔️ TEAM OFFENSE MICRO & MACRO",
+            "🛡️ TEAM DEFENSE MICRO & MACRO",
+            "🎯 QUARTERBACK MICRO EFFICIENCY"
+        ])
+        with sub_off:
+            off_sorted = df_team_mm.sort_values(by="Off_EPA_Play", ascending=False).reset_index(drop=True)
+            o_rows = []
+            for idx, r in off_sorted.iterrows():
+                o_rows.append(
                     f"<tr>"
+                    f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
                     f"<td>{team_badge(r['Team'], size=24)}</td>"
-                    f"<td style='font-family:monospace;font-weight:700;color:#10b981;'>{r['Off_EPA_Play']:+.3f}</td>"
+                    f"<td style='font-family:monospace;font-weight:800;color:#10b981;'>{r['Off_EPA_Play']:+.3f}</td>"
+                    f"<td style='font-family:monospace;color:#38bdf8;'>{r['Pass_EPA']:+.3f}</td>"
+                    f"<td style='font-family:monospace;color:#facc15;'>{r['Rush_EPA']:+.3f}</td>"
                     f"<td style='font-family:monospace;'>{r['Off_Success_Rate']:.1f}%</td>"
                     f"<td style='font-family:monospace;'>{r['Off_Explosive_Rate']:.1f}%</td>"
                     f"<td style='font-family:monospace;'>{r['Off_3rd_Conv']:.1f}%</td>"
                     f"<td style='font-family:monospace;'>{r['Off_RZ_TD_Rate']:.1f}%</td>"
-                    f"<td style='font-family:monospace;font-weight:700;color:#38bdf8;'>{r['Def_EPA_Allowed']:+.3f}</td>"
-                    f"<td style='font-family:monospace;'>{r['Def_Success_Allowed']:.1f}%</td>"
-                    f"<td style='font-family:monospace;'>{r['Def_Sack_Rate']:.1f}%</td>"
-                    f"<td style='font-family:monospace;font-weight:700;'>{int(r['Turnover_Diff']):+d}</td>"
+                    f"<td style='font-family:monospace;color:#f87171;'>{int(r['Turnovers_Lost'])}</td>"
                     f"</tr>"
                 )
             st.markdown(
                 "<table class='pro-table'><thead><tr>"
-                "<th>TEAM</th><th>OFF EPA</th><th>OFF SUCC%</th><th>EXP%</th><th>3RD%</th><th>RZ TD%</th><th>DEF EPA</th><th>DEF SUCC%</th><th>SACK%</th><th>TO DIFF</th>"
-                "</tr></thead><tbody>" + "".join(t_rows) + "</tbody></table>",
+                "<th>RK</th><th>TEAM</th><th>OFF EPA/PLAY</th><th>PASS EPA</th><th>RUSH EPA</th><th>SUCCESS%</th><th>EXPLOSIVE%</th><th>3RD DOWN%</th><th>RED ZONE TD%</th><th>GIVEAWAYS</th>"
+                "</tr></thead><tbody>" + "".join(o_rows) + "</tbody></table>",
                 unsafe_allow_html=True
             )
-        with sub_q:
+        with sub_def:
+            def_sorted = df_team_mm.sort_values(by="Def_EPA_Allowed", ascending=True).reset_index(drop=True)
+            d_rows = []
+            for idx, r in def_sorted.iterrows():
+                d_rows.append(
+                    f"<tr>"
+                    f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
+                    f"<td>{team_badge(r['Team'], size=24)}</td>"
+                    f"<td style='font-family:monospace;font-weight:800;color:#38bdf8;'>{r['Def_EPA_Allowed']:+.3f}</td>"
+                    f"<td style='font-family:monospace;'>{r['Def_Success_Allowed']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['Def_Explosive_Allowed']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['Def_3rd_Allowed']:.1f}%</td>"
+                    f"<td style='font-family:monospace;'>{r['Def_RZ_TD_Allowed']:.1f}%</td>"
+                    f"<td style='font-family:monospace;color:#a855f7;'>{r['Def_Sack_Rate']:.1f}%</td>"
+                    f"<td style='font-family:monospace;color:#10b981;'>{int(r['Takeaways'])}</td>"
+                    f"<td style='font-family:monospace;font-weight:800;'>{int(r['Turnover_Diff']):+d}</td>"
+                    f"</tr>"
+                )
+            st.markdown(
+                "<table class='pro-table'><thead><tr>"
+                "<th>RK</th><th>TEAM</th><th>DEF EPA ALLOWED</th><th>SUCC ALLOWED%</th><th>EXP ALLOWED%</th><th>3RD ALLOWED%</th><th>RZ TD ALLOWED%</th><th>SACK RATE%</th><th>TAKEAWAYS</th><th>NET TO DIFF</th>"
+                "</tr></thead><tbody>" + "".join(d_rows) + "</tbody></table>",
+                unsafe_allow_html=True
+            )
+        with sub_qb:
             q_rows = []
             for idx, r in df_qb_mm.reset_index(drop=True).iterrows():
                 q_rows.append(
@@ -248,7 +281,7 @@ with tab2:
                 unsafe_allow_html=True
             )
     except Exception as e:
-        st.info(f"Run Cell 3 & Cell 5 in Colab to populate Micro/Macro Efficiency tabs ({e}).")
+        st.info(f"Micro/Macro data loading error: {e}")
 with tab3:
     st.markdown("### 🎯 PAST & UPCOMING WEEKLY MATCHUPS, BETTING ODDS & INJURY IMPACT")
     try:
@@ -270,7 +303,7 @@ with tab3:
             tm_flt = st.selectbox("Filter by Team:", ["All Teams"] + sorted(df_sched["Home"].dropna().unique().tolist()))
         with c_w3:
             st.write("")
-            val_only = st.checkbox("Only Show High-Edge Value Picks (Edge ≥ 3.0 pts)", value=False)
+            val_only = st.checkbox("Only Show High-Edge Value Picks (Edge >= 3.0 pts)", value=False)
 
         wk_games = df_sched[df_sched["Week"] == sel_wk].copy()
         if tm_flt != "All Teams":
@@ -293,7 +326,7 @@ with tab3:
                 aml_str = g["Away_ML"] if pd.notna(g["Away_ML"]) and str(g["Away_ML"]).strip() != "" else "-"
                 hml_str = g["Home_ML"] if pd.notna(g["Home_ML"]) and str(g["Home_ML"]).strip() != "" else "-"
                 inj_txt = str(g["Injury_Report"]) if pd.notna(g["Injury_Report"]) else "Healthy / No Major Outs"
-                inj_pts = str(g["Injury_Net_Pts"]) if pd.notna(g["Injury_Net_Pts"]) else "0.0 pts"
+                inj_pts = str(g["Injury_Net_Pts"]) if pd.notna(g["Injury_Net_Pts"]) else "Even (0.0 pts)"
 
                 if inj_txt != "Healthy / No Major Outs":
                     items_html = []
@@ -334,8 +367,128 @@ with tab3:
                 )
                 st.markdown(card_html, unsafe_allow_html=True)
     except Exception as e:
-        st.info(f"Run updated Cell 5 in Colab to populate 'Full Season Schedule' ({e}).")
+        st.info(f"Schedule data loading error: {e}")
 with tab4:
+    st.markdown("### 🔥 MATCHUP FUNNEL & SKILL PLAYER PROP EDGE FINDER")
+    try:
+        df_sched = load_tab("Full Season Schedule")
+        df_meta = load_tab("Meta Info")
+        df_pos = load_tab("Position Elos")
+        avail_wks = sorted(df_sched["Week"].dropna().astype(int).unique().tolist())
+        curr_wk = int(df_meta.iloc[0]["Current_Week"]) if (not df_meta.empty and "Current_Week" in df_meta.columns) else avail_wks[-1]
+        def_idx = avail_wks.index(curr_wk) if curr_wk in avail_wks else len(avail_wks) - 1
+
+        f_wk = st.selectbox("Select Slate Week for Funnel Analysis:", avail_wks, index=def_idx, key="funnel_wk")
+        slate_f = df_sched[df_sched["Week"] == f_wk].copy()
+        lk = df_ranks.set_index("Team").to_dict("index")
+
+        funnel_rows = []
+        for _, g in slate_f.iterrows():
+            for off_tm, def_tm in [(g["Away"], g["Home"]), (g["Home"], g["Away"])]:
+                if off_tm in lk and def_tm in lk:
+                    p_adv = round(lk[off_tm]["Pass_Off"] - lk[def_tm]["Pass_Def"], 1)
+                    r_adv = round(lk[off_tm]["Rush_Off"] - lk[def_tm]["Rush_Def"], 1)
+                    top_qb = df_pos[(df_pos["Team"] == off_tm) & (df_pos["Pos"] == "QB")].sort_values("Pos_Elo", ascending=False)
+                    top_wr = df_pos[(df_pos["Team"] == off_tm) & (df_pos["Pos"].isin(["WR", "TE"]))].sort_values("Pos_Elo", ascending=False)
+                    top_rb = df_pos[(df_pos["Team"] == off_tm) & (df_pos["Pos"] == "RB")].sort_values("Pos_Elo", ascending=False)
+                    qb_str = f"{top_qb.iloc[0]['Player']} ({top_qb.iloc[0]['Pos_Elo']:.0f})" if not top_qb.empty else "-"
+                    wr_str = f"{top_wr.iloc[0]['Player']} ({top_wr.iloc[0]['Pos_Elo']:.0f})" if not top_wr.empty else "-"
+                    rb_str = f"{top_rb.iloc[0]['Player']} ({top_rb.iloc[0]['Pos_Elo']:.0f})" if not top_rb.empty else "-"
+                    funnel_rows.append({
+                        "Offense": off_tm, "Defense": def_tm,
+                        "Pass_Edge": p_adv, "Rush_Edge": r_adv,
+                        "Best_Edge": max(p_adv, r_adv),
+                        "Funnel_Type": "🎯 PASS FUNNEL" if p_adv > r_adv + 25 else ("🚜 RUN FUNNEL" if r_adv > p_adv + 25 else "⚖️ BALANCED"),
+                        "Top_Pass_Targets": f"{qb_str} • {wr_str}",
+                        "Top_Rush_Target": rb_str
+                    })
+
+        f_df = pd.DataFrame(funnel_rows).sort_values(by="Best_Edge", ascending=False).reset_index(drop=True)
+        fn_html = []
+        for idx, r in f_df.iterrows():
+            p_col = "#10b981" if r["Pass_Edge"] >= 40 else ("#f87171" if r["Pass_Edge"] <= -40 else "#e4e4e7")
+            r_col = "#10b981" if r["Rush_Edge"] >= 40 else ("#f87171" if r["Rush_Edge"] <= -40 else "#e4e4e7")
+            fn_html.append(
+                f"<tr>"
+                f"<td style='color:#a1a1aa;font-weight:800;'>#{idx+1}</td>"
+                f"<td>{team_badge(r['Offense'], size=24)}</td>"
+                f"<td>{team_badge(r['Defense'], size=24)}</td>"
+                f"<td style='font-family:monospace;font-weight:800;color:{p_col};'>{r['Pass_Edge']:+.1f}</td>"
+                f"<td style='font-family:monospace;font-weight:800;color:{r_col};'>{r['Rush_Edge']:+.1f}</td>"
+                f"<td style='font-weight:700;'>{r['Funnel_Type']}</td>"
+                f"<td style='font-size:0.83rem;color:#d4d4d8;'>{r['Top_Pass_Targets']}</td>"
+                f"<td style='font-size:0.83rem;color:#d4d4d8;'>{r['Top_Rush_Target']}</td>"
+                f"</tr>"
+            )
+        st.markdown(
+            "<table class='pro-table'><thead><tr>"
+            "<th>RK</th><th>OFFENSE</th><th>VS DEF</th><th>PASS EDGE</th><th>RUSH EDGE</th><th>SCRIPT</th><th>KEY PASSING / RECEIVING PROPS</th><th>KEY RUSHING PROP</th>"
+            "</tr></thead><tbody>" + "".join(fn_html) + "</tbody></table>",
+            unsafe_allow_html=True
+        )
+    except Exception as e:
+        st.info(f"Matchup funnel loading error: {e}")
+
+with tab5:
+    st.markdown("### 🏟️ INTERACTIVE SINGLE-TEAM DEEP-DIVE PROFILE")
+    if data_loaded:
+        tm_sorted_list = sorted(df_ranks["Team"].tolist())
+        sel_tm = st.selectbox("Select NFL Franchise:", tm_sorted_list, index=tm_sorted_list.index("DET") if "DET" in tm_sorted_list else 0)
+        tm_row = df_ranks[df_ranks["Team"] == sel_tm].iloc[0]
+        mc_row = df_mc[df_mc["Team"] == sel_tm].iloc[0] if sel_tm in df_mc["Team"].values else None
+
+        sb_meta = f"Proj Wins: <b>{mc_row['Proj_Wins']:.1f}</b> • Playoff Odds: <b>{mc_row['Playoff%']:.1f}%</b> • Super Bowl LXI: <b>{mc_row['Win_SB_LXI%']:.1f}%</b>" if mc_row is not None else ""
+        profile_hdr = (
+            f"<div style='background:#121216;border:1px solid #27272a;border-left:5px solid #10b981;border-radius:12px;padding:16px 22px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;'>"
+            f"<div style='display:flex;align-items:center;gap:14px;'><img src='{get_logo(sel_tm)}' width='52'>"
+            f"<div><div style='font-size:1.5rem;font-weight:800;'>{sel_tm} FRANCHISE PROFILE</div><div style='color:#a1a1aa;font-size:0.88rem;'>{sb_meta}</div></div></div>"
+            f"<div style='display:flex;gap:12px;flex-wrap:wrap;'>"
+            f"<div style='text-align:center;'><div style='color:#a1a1aa;font-size:0.68rem;'>TEAM ELO</div>{elo_pill(tm_row['Final_Rating'])}</div>"
+            f"<div style='text-align:center;'><div style='color:#a1a1aa;font-size:0.68rem;'>PASS OFF</div>{elo_pill(tm_row['Pass_Off'])}</div>"
+            f"<div style='text-align:center;'><div style='color:#a1a1aa;font-size:0.68rem;'>RUSH OFF</div>{elo_pill(tm_row['Rush_Off'])}</div>"
+            f"<div style='text-align:center;'><div style='color:#a1a1aa;font-size:0.68rem;'>PASS DEF</div>{elo_pill(tm_row['Pass_Def'])}</div>"
+            f"<div style='text-align:center;'><div style='color:#a1a1aa;font-size:0.68rem;'>RUSH DEF</div>{elo_pill(tm_row['Rush_Def'])}</div>"
+            f"</div></div>"
+        )
+        st.markdown(profile_hdr, unsafe_allow_html=True)
+
+        c_p1, c_p2 = st.columns([1.15, 1])
+        with c_p1:
+            st.markdown("#### 🎯 RATED ROSTER & POSITION ELOS")
+            df_pos = load_tab("Position Elos")
+            tm_roster = df_pos[df_pos["Team"] == sel_tm].sort_values(by="Pos_Elo", ascending=False)
+            pr_html = []
+            for _, r in tm_roster.iterrows():
+                pr_html.append(
+                    f"<tr>"
+                    f"<td><span style='background:#27272a;color:#10b981;padding:2px 7px;border-radius:4px;font-weight:800;font-size:0.75rem;'>{r['Pos']}</span></td>"
+                    f"<td style='font-weight:700;'>{r['Player']}</td>"
+                    f"<td style='font-family:monospace;color:#a1a1aa;'>{r['Volume']}</td>"
+                    f"<td>{elo_pill(r['Pos_Elo'])}</td>"
+                    f"<td style='font-size:0.8rem;color:#d4d4d8;'>{r['Key_Metric']}</td>"
+                    f"</tr>"
+                )
+            st.markdown("<table class='pro-table'><thead><tr><th>POS</th><th>PLAYER</th><th>VOL</th><th>ELO</th><th>PRODUCTION</th></tr></thead><tbody>" + "".join(pr_html) + "</tbody></table>", unsafe_allow_html=True)
+
+        with c_p2:
+            st.markdown("#### 📅 FULL 2026–27 SCHEDULE & INJURY LOG")
+            df_sched = load_tab("Full Season Schedule")
+            tm_sched = df_sched[(df_sched["Home"] == sel_tm) | (df_sched["Away"] == sel_tm)].sort_values("Week")
+            sc_html = []
+            for _, g in tm_sched.iterrows():
+                opp = g["Away"] if g["Home"] == sel_tm else g["Home"]
+                loc = "vs" if g["Home"] == sel_tm else "@"
+                sc_html.append(
+                    f"<tr>"
+                    f"<td style='font-weight:800;'>Wk {int(g['Week'])}</td>"
+                    f"<td>{loc} {team_badge(opp, size=22)}</td>"
+                    f"<td style='font-family:monospace;font-size:0.82rem;'>{g['Score_Time']}</td>"
+                    f"<td style='font-family:monospace;font-size:0.82rem;'>{g['Model_Spread']}</td>"
+                    f"<td style='font-size:0.8rem;font-weight:700;'>{g['Signal_Result']}</td>"
+                    f"</tr>"
+                )
+            st.markdown("<table class='pro-table'><thead><tr><th>WK</th><th>OPP</th><th>SCORE/TIME</th><th>MODEL LINE</th><th>GRADE/EDGE</th></tr></thead><tbody>" + "".join(sc_html) + "</tbody></table>", unsafe_allow_html=True)
+with tab6:
     st.markdown("### 🎲 10,000-RUN MONTE CARLO PLAYOFF & SUPER BOWL LXI ODDS")
     if data_loaded:
         rows_mc = []
@@ -358,7 +511,7 @@ with tab4:
         )
         st.markdown(mc_html, unsafe_allow_html=True)
 
-with tab5:
+with tab7:
     st.markdown("### ⚡ INTERACTIVE HEAD-TO-HEAD MATCHUP SIMULATOR")
     if data_loaded:
         tm_list = sorted(df_ranks["Team"].tolist())
@@ -390,7 +543,7 @@ with tab5:
         )
         st.markdown(sim_banner, unsafe_allow_html=True)
 
-with tab6:
+with tab8:
     st.markdown("### 📊 POSITION ELO LEADERBOARDS (RATE + VOLUME Z-SCORE)")
     try:
         df_pos = load_tab("Position Elos")
@@ -431,7 +584,7 @@ with tab6:
     except Exception as e:
         st.info(f"Position Elos tab loading error: {e}")
 
-with tab7:
+with tab9:
     c_a1, c_a2 = st.columns(2)
     with c_a1:
         st.markdown("### 📈 WEEKLY MODEL ACCURACY (SU & ATS)")
