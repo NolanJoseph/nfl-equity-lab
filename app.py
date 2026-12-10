@@ -10,8 +10,11 @@ SHEET_ID = "1eH-bWkyFZyS4ygVn_Vmn_LxcplXLb4AvqnmAWaARzSs"
 
 def load_tab(tab_name):
     encoded_tab = tab_name.replace(" ", "%20").replace("&", "%26")
+    def load_tab(tab_name):
+    encoded_tab = tab_name.replace(" ", "%20").replace("&", "%26")
     url = f"https://google.com{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={encoded_tab}"
     return pd.read_csv(url)
+
 
 
 def highlight_edges(val):
