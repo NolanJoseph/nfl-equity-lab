@@ -26,7 +26,6 @@ def get_logo(team):
     cdn = ".".join(["a", "espncdn", "com"])
     return f"https://{cdn}/i/teamlogos/nfl/500/{slug}.png"
 
-# Sleek Dark Theme CSS (Pure CSS, no HTML tags inside Python strings)
 st.markdown("""
 <style>
 .stApp {
@@ -71,7 +70,6 @@ def load_tab(tab_name):
     url = f"https://{host}/spreadsheets/d/{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={encoded_tab}"
     return pd.read_csv(url)
 
-# Header Banner + Sync Button
 with st.container(border=True):
     h_col1, h_col2 = st.columns([5, 1])
     with h_col1:
@@ -83,7 +81,6 @@ with st.container(border=True):
             st.cache_data.clear()
             st.rerun()
 
-# Load Datasets
 try:
     df_ranks = load_tab("Power Rankings")
     df_mc = load_tab("Playoff & SB LXI Odds")
@@ -94,7 +91,6 @@ except Exception as e:
     st.error(f"Error connecting to Google Sheet: {e}")
     data_loaded = False
 
-# Top 4 KPI Cards with Team Logos
 if data_loaded:
     t1 = df_ranks.iloc[0]
     sb1 = df_mc.iloc[0]
@@ -123,7 +119,6 @@ if data_loaded:
             c_img.image(get_logo(rk1["posteam"]), width=48)
             c_txt.metric("🧠 Top 4th-Down Team", rk1["posteam"], f"+{rk1['Total_WP_Gained%']}% WP")
 
-# Navigation Tabs
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "🏆 Power Rankings",
     "🎯 Weekly Matchups & Edges",
@@ -152,6 +147,7 @@ with tab1:
                 "QB_Elo_Value": st.column_config.NumberColumn("Active QB Elo", format="%+.1f"),
             }
         )
+
 
 with tab2:
     c_head, c_wk = st.columns([3, 1])
@@ -242,46 +238,46 @@ with tab4:
                     st.image(get_logo(away_t), width=60)
                     st.metric(f"{away_t} Win Prob", f"{away_wp*100:.1f}%")
                 with r2:
-Use code with caution.
-st.metric("Projected Spread", spread_txt, "Neutral Site" if neutral else f"{home_t} Home (+48 Elo)")
-with r3:
-st.image(get_logo(home_t), width=60)
-st.metric(f"{home_t} Win Prob", f"{home_wp*100:.1f}%")
+                    st.metric("Projected Spread", spread_txt, "Neutral Site" if neutral else f"{home_t} Home (+48 Elo)")
+                with r3:
+                    st.image(get_logo(home_t), width=60)
+                    st.metric(f"{home_t} Win Prob", f"{home_wp*100:.1f}%")
+
 with tab5:
-col1, col2 = st.columns(2)
-with col1:
-st.subheader("Quarterback Elo Leaderboard")
-if data_loaded:
-qb_disp = df_qb.copy()
-qb_disp.insert(1, "Logo", qb_disp["Team"].apply(get_logo))
-st.dataframe(
-qb_disp,
-use_container_width=True,
-hide_index=True,
-height=600,
-column_config={
-"Rank": st.column_config.NumberColumn("#", format="%d", width="small"),
-"Logo": st.column_config.ImageColumn("", width="small"),
-"QB_Elo_Value": st.column_config.NumberColumn("QB Elo", format="%+.1f"),
-"EPA_per_Play": st.column_config.NumberColumn("EPA/Play", format="%+.3f"),
-"CPOE": st.column_config.NumberColumn("CPOE", format="%+.1f%%"),
-}
-)
-with col2:
-st.subheader("4th-Down Coaching Risk Equity")
-if data_loaded:
-rk_disp = df_risk.copy()
-rk_disp.insert(1, "Logo", rk_disp["posteam"].apply(get_logo))
-st.dataframe(
-rk_disp,
-use_container_width=True,
-hide_index=True,
-height=600,
-column_config={
-"Rank": st.column_config.NumberColumn("#", format="%d", width="small"),
-"Logo": st.column_config.ImageColumn("", width="small"),
-"posteam": st.column_config.TextColumn("Team"),
-"Total_WP_Gained%": st.column_config.NumberColumn("Net WP Gained", format="%+.1f%%"),
-"Conversion%": st.column_config.NumberColumn("Conv. %", format="%.1f%%"),
-}
-)
+    col1, col2 = st.columns(2)
+    with col1:
+        st.subheader("Quarterback Elo Leaderboard")
+        if data_loaded:
+            qb_disp = df_qb.copy()
+            qb_disp.insert(1, "Logo", qb_disp["Team"].apply(get_logo))
+            st.dataframe(
+                qb_disp,
+                use_container_width=True,
+                hide_index=True,
+                height=600,
+                column_config={
+                    "Rank": st.column_config.NumberColumn("#", format="%d", width="small"),
+                    "Logo": st.column_config.ImageColumn("", width="small"),
+                    "QB_Elo_Value": st.column_config.NumberColumn("QB Elo", format="%+.1f"),
+                    "EPA_per_Play": st.column_config.NumberColumn("EPA/Play", format="%+.3f"),
+                    "CPOE": st.column_config.NumberColumn("CPOE", format="%+.1f%%"),
+                }
+            )
+    with col2:
+        st.subheader("4th-Down Coaching Risk Equity")
+        if data_loaded:
+            rk_disp = df_risk.copy()
+            rk_disp.insert(1, "Logo", rk_disp["posteam"].apply(get_logo))
+            st.dataframe(
+                rk_disp,
+                use_container_width=True,
+                hide_index=True,
+                height=600,
+                column_config={
+                    "Rank": st.column_config.NumberColumn("#", format="%d", width="small"),
+                    "Logo": st.column_config.ImageColumn("", width="small"),
+                    "posteam": st.column_config.TextColumn("Team"),
+                    "Total_WP_Gained%": st.column_config.NumberColumn("Net WP Gained", format="%+.1f%%"),
+                    "Conversion%": st.column_config.NumberColumn("Conv. %", format="%.1f%%"),
+                }
+            )
