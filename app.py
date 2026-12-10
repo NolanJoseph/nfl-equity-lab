@@ -4,7 +4,7 @@ import pandas as pd
 st.set_page_config(page_title="NFL Equity Lab", page_icon="🏈", layout="wide")
 
 # ==============================================================================
-# PASTE YOUR GOOGLE SHEET ID INSIDE THE QUOTES BELOW
+# 1eH-bWkyFZyS4ygVn_Vmn_LxcplXLb4AvqnmAWaARzSs
 # ==============================================================================
 SHEET_ID = "PASTE_YOUR_SHEET_ID_HERE"
 
@@ -12,6 +12,7 @@ def load_tab(tab_name):
     encoded_tab = tab_name.replace(" ", "%20").replace("&", "%26")
     url = f"https://google.com{SHEET_ID}/gviz/tq?tqx=out:csv&sheet={encoded_tab}"
     return pd.read_csv(url)
+
 
 def highlight_edges(val):
     if isinstance(val, str) and "VALUE:" in val:
