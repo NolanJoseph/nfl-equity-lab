@@ -27,7 +27,6 @@ def get_logo(team):
     return f"https://{cdn}/i/teamlogos/nfl/500/{slug}.png"
 
 st.markdown("""
-<style>st.markdown("""
 <style>
 .stApp {
     background: radial-gradient(circle at 15% 0%, #111d38 0%, #070b14 45%, #05070e 100%);
@@ -37,7 +36,6 @@ st.markdown("""
 footer {visibility: hidden;}
 header {background: transparent !important;}
 
-/* Force crisp white text across all headings, paragraphs, labels, and metrics */
 h1, h2, h3, h4, h5, h6, p, span, label, div {
     color: #ffffff;
 }
@@ -53,7 +51,6 @@ h1, h2, h3, h4, h5, h6, p, span, label, div {
     color: #cbd5e1 !important;
 }
 
-/* Sleek Dark Glass Cards */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background-color: rgba(15, 23, 42, 0.92);
     border: 1px solid rgba(56, 189, 248, 0.35);
@@ -61,13 +58,39 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     padding: 14px;
 }
 
-/* Navigation Tabs */
 .stTabs [data-baseweb="tab-list"] {
     gap: 10px;
     background: rgba(15, 23, 42, 0.9);
     padding: 8px;
     border-radius: 14px;
     border: 1px solid rgba(148, 163, 184, 0.25);
+    margin-bottom: 16px;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 600;
+    color: #e2e8f0 !important;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.45);
+}
+
+.stButton > button {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border: 1px solid #38bdf8 !important;
+    font-weight: 700 !important;
+}
+.stButton > button:hover {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
     margin-bottom: 16px;
 }
 .stTabs [data-baseweb="tab"] {
