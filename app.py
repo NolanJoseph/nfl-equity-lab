@@ -132,37 +132,45 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
 ])
 
 with tab1:
-    col_tbl, col_viz = st.columns([1.4, 1])
+    col_tbl, col_viz = st.columns([1.5, 1])
     with col_tbl:
-        r_hdr, r_srt = st.columns([2, 1.3])
+        r_hdr, r_srt = st.columns([2, 1.4])
         with r_hdr:
-            st.markdown("### 2026–27 TEAM & UNIT POWER RANKINGS")
+            st.markdown("### 2026–27 STYLISTIC & UNIT POWER RANKINGS")
         with r_srt:
-            has_st = data_loaded and ("ST_Elo" in df_ranks.columns)
-            sort_opts = {"Team Elo (Overall)": "Final_Rating", "Offense Elo": "Offense_Elo", "Defense Elo": "Defense_Elo"}
-            if has_st:
-                sort_opts["Special Teams Elo"] = "ST_Elo"
-            sort_choice = st.selectbox("Sort Rankings By:", list(sort_opts.keys()))
+            sort_opts = {
+                "Team Elo (Overall)": "Final_Rating",
+                "Offense Elo": "Offense_Elo",
+                "Defense Elo": "Defense_Elo",
+                "Pass Offense Elo": "Pass_Off",
+                "Rush Offense Elo": "Rush_Off",
+                "Pass Defense Elo": "Pass_Def",
+                "Rush Defense Elo": "Rush_Def",
+                "Special Teams Elo": "ST_Elo"
+            }
+            avail_opts = {k: v for k, v in sort_opts.items() if data_loaded and v in df_ranks.columns}
+            sort_choice = st.selectbox("Sort Rankings By:", list(avail_opts.keys()))
 
         if data_loaded:
-            sort_col = sort_opts[sort_choice]
+            sort_col = avail_opts[sort_choice]
             sorted_df = df_ranks.sort_values(by=sort_col, ascending=False).reset_index(drop=True)
-            st_hdr = "<th>Special Teams</th>" if has_st else ""
             rows_html = []
             for idx, r in sorted_df.iterrows():
                 tm = r["Team"]
-                new_rank = idx + 1  # Dynamically re-numbers 1 to 32 based on chosen sort!
-                st_cell = f"<td>{elo_pill(r['ST_Elo'])}</td>" if has_st else ""
                 rows_html.append(
                     f"<tr>"
-                    f"<td style='font-weight:900;color:#10b981;font-size:1.05rem;'>#{new_rank}</td>"
-                    f"<td><div style='display:flex;align-items:center;gap:10px;'><img src='{get_logo(tm)}' width='28'><span style='font-weight:800;font-size:1rem;'>{tm}</span></div></td>"
+                    f"<td style='font-weight:900;color:#10b981;font-size:1.05rem;'>#{idx+1}</td>"
+                    f"<td><div style='display:flex;align-items:center;gap:10px;'><img src='{get_logo(tm)}' width='28'><span style='font-weight:800;'>{tm}</span></div></td>"
                     f"<td>{elo_pill(r['Final_Rating'])}</td>"
                     f"<td>{elo_pill(r['Offense_Elo'])}</td>"
                     f"<td>{elo_pill(r['Defense_Elo'])}</td>"
-                    f"{st_cell}</tr>"
+                    f"<td>{elo_pill(r['Pass_Off'])}</td>"
+                    f"<td>{elo_pill(r['Rush_Off'])}</td>"
+                    f"<td>{elo_pill(r['Pass_Def'])}</td>"
+                    f"<td>{elo_pill(r['Rush_Def'])}</td>"
+                    f"</tr>"
                 )
-            tbl = f"<div style='max-height:680px;overflow-y:auto;border:1px solid #27272a;border-radius:10px;'><table class='pro-table'><thead><tr><th>Rank</th><th>Team</th><th>Team Elo</th><th>Offense Elo</th><th>Defense Elo</th>{st_hdr}</tr></thead><tbody>{''.join(rows_html)}</tbody></table></div>"
+            tbl = f"<div style='max-height:680px;overflow-y:auto;border:1px solid #27272a;border-radius:10px;'><table class='pro-table'><thead><tr><th>Rank</th><th>Team</th><th>Team Elo</th><th>Offense</th><th>Defense</th><th>Pass Off</th><th>Rush Off</th><th>Pass Def</th><th>Rush Def</th></tr></thead><tbody>{''.join(rows_html)}</tbody></table></div>"
             st.markdown(tbl, unsafe_allow_html=True)
 
     with col_viz:
