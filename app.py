@@ -6,7 +6,7 @@ st.set_page_config(page_title="NFL Equity Lab", page_icon="🏈", layout="wide")
 # ==============================================================================
 # 1eH-bWkyFZyS4ygVn_Vmn_LxcplXLb4AvqnmAWaARzSs
 # ==============================================================================
-SHEET_ID = "PASTE_YOUR_SHEET_ID_HERE"
+SHEET_ID = 1eH-bWkyFZyS4ygVn_Vmn_LxcplXLb4AvqnmAWaARzSs
 
 def load_tab(tab_name):
     encoded_tab = tab_name.replace(" ", "%20").replace("&", "%26")
