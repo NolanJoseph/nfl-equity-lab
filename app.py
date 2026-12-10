@@ -370,6 +370,17 @@ with tab3:
         st.info(f"Schedule data loading error: {e}")
 with tab4:
     st.markdown("### 🔥 MATCHUP FUNNEL & SKILL PLAYER PROP EDGE FINDER")
+        st.markdown("""
+    <div style="background:#121216;border:1px solid #27272a;border-left:4px solid #10b981;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:0.84rem;line-height:1.5;">
+        <div style="font-weight:800;color:#10b981;font-size:0.78rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">📖 HOW TO READ MATCHUP FUNNELS & PROP EDGES</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;color:#d4d4d8;">
+            <div><b style="color:#ffffff;">1. Pass & Rush Edge:</b> Measures <code>Offense Elo − Opp Defense Elo</code>. Numbers in <span style="color:#10b981;font-weight:700;">green (+40 or higher)</span> signal a major offensive mismatch; <span style="color:#f87171;font-weight:700;">red (-40 or lower)</span> favors the defense.</div>
+            <div><b style="color:#ffffff;">2. Game Script (Funnel):</b> <span style="color:#38bdf8;font-weight:700;">🎯 PASS FUNNEL</span> means the defense stops the run or has a weak secondary (lean QB/WR/TE Overs). <span style="color:#facc15;font-weight:700;">🚜 RUN FUNNEL</span> means a soft run defense (lean RB Overs).</div>
+            <div><b style="color:#ffffff;">3. Key Player Props:</b> Lists each offense's highest-rated skill players (<code>Pos Elo</code>) positioned to capitalize on the mismatch—or target <b style="color:#f87171;">Unders</b> when both edges are negative.</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     try:
         df_sched = load_tab("Full Season Schedule")
         df_meta = load_tab("Meta Info")
