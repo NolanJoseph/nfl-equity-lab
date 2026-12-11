@@ -88,7 +88,7 @@ with c_hero:
     )
     st.markdown(hero, unsafe_allow_html=True)
 with c_btn:
-    @st.cache_data(ttl=60)
+@st.cache_data(ttl=60)
 def fetch_live_nfl_scoreboard():
     try:
         host = ".".join(["site", "api", "espn", "com"])
