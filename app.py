@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import requests
 
 st.set_page_config(
     page_title="NFL Equity Lab | Pro Football Analytics",
@@ -87,6 +88,79 @@ with c_hero:
     )
     st.markdown(hero, unsafe_allow_html=True)
 with c_btn:
+    @st.cache_data(ttl=60)
+def fetch_live_nfl_scoreboard():
+    try:
+        host = ".".join(["site", "api", "espn", "com"])
+        url = f"https://{host}/apis/site/v2/sports/football/nfl/scoreboard"
+        res = requests.get(url, timeout=5).json()
+        wk_num = res.get("week", {}).get("number", "")
+        games_out = []
+        for ev in res.get("events", []):
+            comp = ev.get("competitions", [{}])[0]
+            status_obj = comp.get("status", {}).get("type", {})
+            state = status_obj.get("state", "pre")
+            detail = status_obj.get("shortDetail", "TBD")
+            competitors = comp.get("competitors", [])
+            away = next((c for c in competitors if c.get("homeAway") == "away"), {})
+            home = next((c for c in competitors if c.get("homeAway") == "home"), {})
+            a_abbr = away.get("team", {}).get("abbreviation", "AWY")
+            h_abbr = home.get("team", {}).get("abbreviation", "HME")
+            if a_abbr == "WSH": a_abbr = "WAS"
+            if h_abbr == "WSH": h_abbr = "WAS"
+            if a_abbr == "LAR": a_abbr = "LA"
+            if h_abbr == "LAR": h_abbr = "LA"
+            odds_list = comp.get("odds", [])
+            odds_str = odds_list[0].get("details", "") if odds_list else ""
+            games_out.append({
+                "state": state, "detail": detail,
+                "away": a_abbr, "away_score": away.get("score", "0"),
+                "home": h_abbr, "home_score": home.get("score", "0"),
+                "odds": odds_str
+            })
+        return wk_num, games_out
+    except Exception:
+        return "", []
+
+live_wk, live_games = fetch_live_nfl_scoreboard()
+if live_games:
+    cards_ticker = []
+    for lg in live_games:
+        st_type = lg["state"]
+        if st_type == "in":
+            hdr_badge = f"<span style='background:#dc2626;color:#fff;padding:1px 6px;border-radius:4px;font-weight:800;font-size:0.65rem;'>● LIVE • {lg['detail']}</span>"
+            bdr_col = "#dc2626"
+        elif st_type == "post":
+            hdr_badge = f"<span style='color:#60a5fa;font-weight:800;font-size:0.68rem;'>{lg['detail']}</span>"
+            bdr_col = "#27272a"
+        else:
+            hdr_badge = f"<span style='color:#a1a1aa;font-weight:600;font-size:0.68rem;'>{lg['detail']}</span>"
+            bdr_col = "#27272a"
+
+        a_sc = lg["away_score"] if st_type != "pre" else "-"
+        h_sc = lg["home_score"] if st_type != "pre" else "-"
+        odds_tag = f"<span style='color:#10b981;font-family:monospace;font-size:0.66rem;font-weight:700;'>{lg['odds']}</span>" if lg["odds"] else ""
+
+        cards_ticker.append(
+            f"<div style='min-width:175px;background:#121216;border:1px solid {bdr_col};border-radius:10px;padding:9px 12px;flex-shrink:0;'>"
+            f"<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;'>{hdr_badge}{odds_tag}</div>"
+            f"<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;'>"
+            f"<div style='display:flex;align-items:center;gap:6px;'><img src='{get_logo(lg['away'])}' width='18'><span style='font-weight:800;font-size:0.86rem;'>{lg['away']}</span></div>"
+            f"<span style='font-family:monospace;font-weight:800;font-size:0.9rem;'>{a_sc}</span></div>"
+            f"<div style='display:flex;justify-content:space-between;align-items:center;'>"
+            f"<div style='display:flex;align-items:center;gap:6px;'><img src='{get_logo(lg['home'])}' width='18'><span style='font-weight:800;font-size:0.86rem;'>{lg['home']}</span></div>"
+            f"<span style='font-family:monospace;font-weight:800;font-size:0.9rem;'>{h_sc}</span></div>"
+            f"</div>"
+        )
+
+    ticker_html = (
+        f"<div style='margin-bottom:14px;'>"
+        f"<div style='color:#a1a1aa;font-size:0.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;'>📡 LIVE NFL SCOREBOARD & WEEK {live_wk} SCHEDULE</div>"
+        f"<div style='display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;'>{''.join(cards_ticker)}</div>"
+        f"</div>"
+    )
+    st.markdown(ticker_html, unsafe_allow_html=True)
+
     st.write("")
     st.write("")
     if st.button("↻ SYNC DATA", use_container_width=True):
