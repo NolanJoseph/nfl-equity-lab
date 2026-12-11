@@ -88,6 +88,16 @@ with c_hero:
     )
     st.markdown(hero, unsafe_allow_html=True)
 with c_btn:
+    with c_btn:
+    st.write("")
+    st.write("")
+    if st.button("↻ SYNC DATA", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
+
+@st.cache_data(ttl=60)
+def fetch_live_nfl_scoreboard():
+
 @st.cache_data(ttl=60)
 def fetch_live_nfl_scoreboard():
     try:
