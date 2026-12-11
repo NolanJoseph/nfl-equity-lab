@@ -168,11 +168,6 @@ if live_games:
     )
     st.markdown(ticker_html, unsafe_allow_html=True)
 
-    st.write("")
-    st.write("")
-    if st.button("↻ SYNC DATA", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
 
 try:
     df_ranks = load_tab("Power Rankings")
