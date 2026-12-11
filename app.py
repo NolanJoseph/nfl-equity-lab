@@ -88,7 +88,6 @@ with c_hero:
     )
     st.markdown(hero, unsafe_allow_html=True)
 with c_btn:
-    with c_btn:
     st.write("")
     st.write("")
     if st.button("↻ SYNC DATA", use_container_width=True):
@@ -98,8 +97,6 @@ with c_btn:
 @st.cache_data(ttl=60)
 def fetch_live_nfl_scoreboard():
 
-@st.cache_data(ttl=60)
-def fetch_live_nfl_scoreboard():
     try:
         host = ".".join(["site", "api", "espn", "com"])
         url = f"https://{host}/apis/site/v2/sports/football/nfl/scoreboard"
