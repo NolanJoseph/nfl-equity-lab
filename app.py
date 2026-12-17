@@ -691,7 +691,7 @@ with tab5:
                 )
             except Exception as e:
                 st.info(f"Accuracy tab unavailable: {e}")
-             with c_a2:
+        with c_a2:
             st.markdown("##### 4th-Down Coaching Aggression & WP")
             if data_loaded:
                 r_rows = []
